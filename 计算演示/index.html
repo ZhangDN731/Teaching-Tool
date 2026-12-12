@@ -222,6 +222,11 @@ details.theory .t-body th{background:var(--surface-3);color:var(--accent);font-w
 .side-col .sub-tabs::-webkit-scrollbar{width:4px}
 .side-col .sub-tabs::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:2px}
 .side-col .sub-tab{width:100%;text-align:left;padding:3px 7px;white-space:normal;line-height:1.3}
+/* 计算内容选择：两列小胶囊，点谁就换到哪个演示 */
+.mod-pick{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:none}
+.mod-pick a{display:block;padding:3px 6px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);font-size:clamp(9.5px,1.05vw,11.5px);line-height:1.3;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .12s,color .12s,border-color .12s}
+.mod-pick a:hover{background:#EEF2FF;color:#3B54D8;border-color:#C7D2FE}
+.mod-pick a.on{background:var(--card-c,#4F6BFF);border-color:transparent;color:#fff}
 .step-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:1px;scrollbar-width:thin}
 .step-list::-webkit-scrollbar{width:4px}
 .step-list::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:2px}
@@ -955,7 +960,7 @@ body.demo .wrap{padding:0;max-width:none;margin:0}
     <div class="demo-top">
       <a class="back-btn" href="#home" id="backHome">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        返回目录
+        全部模块
       </a>
       <div class="m-title">
         <h2 id="modTitle">模块</h2>
@@ -976,6 +981,10 @@ body.demo .wrap{padding:0;max-width:none;margin:0}
         <div class="stage" id="stage"></div>
       </div>
       <aside class="side-col" id="sideCol">
+        <div class="side-block" id="sideModWrap">
+          <div class="side-hd"><span class="side-dot"></span>计算内容</div>
+          <div class="mod-pick" id="modPick"></div>
+        </div>
         <div class="side-block" id="sideSubWrap" style="display:none">
           <div class="side-hd"><span class="side-dot"></span>选项</div>
           <div class="sub-tabs" id="subTabs" style="display:none"></div>
@@ -1085,6 +1094,16 @@ const Engine = {
     $('#modSub').textContent  = m.sub;
     $('#modBadge').textContent= m.badge;
     $('#modBadge').style.setProperty('--card-c', m.color);
+    /* 右侧「计算内容」列表：标记当前模块 */
+    const pickEl = $('#modPick');
+    if(pickEl){
+      if(!pickEl.children.length) renderModPick();
+      Array.from(pickEl.children).forEach(a=>{
+        const on = a.dataset.k === key;
+        a.classList.toggle('on', on);
+        if(on) a.style.setProperty('--card-c', m.color);
+      });
+    }
     $('#theoryBody').innerHTML = m.theory();
     // setDesc 已合并到控制条，参数label由settingsHTML提供
     // 子页面 tab 导航
@@ -1255,9 +1274,9 @@ const Engine = {
       return;
     }
     const N = m ? m.steps.length : 0;
-    $('#explainBox').innerHTML = N ? (m.initDesc || '点击「自动演示」或「下一步」，逐步观看计算过程。')
+    $('#explainBox').innerHTML = N ? (m.initDesc || '点击「播放」或「下一步」，逐步观看计算过程。')
                                    : '当前参数下没有可演示的步骤，请调整参数。';
-    $('#stepLbl').textContent = `共 ${N} 步`;
+    $('#stepLbl').textContent = `第 0 / ${N} 步`;
     $('#stepDone').textContent = '尚未开始';
     $('#stepFill').style.width = '0%';
     if(N && m.initStage) m.initStage();
@@ -1282,7 +1301,7 @@ const Engine = {
   },
   stop(){
     if(Engine.timer){ clearTimeout(Engine.timer); Engine.timer=null; }
-    const b=$('#btnAuto'); if(b) b.textContent = Engine.atEnd() ? '重新播放' : '自动演示';
+    const b=$('#btnAuto'); if(b) b.textContent = Engine.atEnd() ? '重新播放' : '播放';
     Engine.syncButtons();
   },
   reset(){
@@ -1438,17 +1457,18 @@ document.addEventListener('keydown', e=>{
   else if(k==='n'||k==='N'){ e.preventDefault(); if(!$('#btnNew').disabled) Engine.regenerate(); }
 });
 
-/* ---------- hash 路由 ---------- */
+/* ---------- hash 路由：打开页面直接进计算舞台 ---------- */
 function route(){
   const h = location.hash.replace('#/','').replace('#','');
   const demo = $('#view-demo'), home = $('#view-home');
-  const isDemo = !!(h && h!=='home' && MOD[h]);
+  const key  = MOD[h] ? h : 'base';          /* 未指定 / 无效 hash 都落到默认演示 */
+  const isDemo = h !== 'home';               /* 只有 #home 才看模块总览 */
   home.classList.toggle('active', !isDemo);
   demo.classList.toggle('active', isDemo);
   document.body.classList.toggle('demo', isDemo);
   document.body.style.overflow = isDemo ? 'hidden' : '';
   if(isDemo){
-    Engine.load(h);
+    Engine.load(key);
     window.scrollTo(0,0);
   }else{
     Engine.stop();
@@ -1481,8 +1501,23 @@ function renderHome(){
     </a>`;
   }).join('');
 }
-$('#homeFilters').addEventListener('click', e=>{
-  const b = e.target.closest('.filter-btn');
+/* 右侧「计算内容」：十个可点的小按钮，点了直接切到该演示 */
+function renderModPick(){
+  const el = $('#modPick'); if(!el) return;
+  el.innerHTML = MOD_ORDER.map(k=>{
+    const m = MOD[k];
+    return `<a href="#${k}" data-k="${k}" style="--card-c:${m.color}" title="${m.name} · ${m.type}">${m.name}</a>`;
+  }).join('');
+  el.querySelectorAll('a').forEach(a=>{
+    a.onclick = ev=>{
+      ev.preventDefault();
+      const k = a.dataset.k;
+      if(location.hash === '#'+k){ Engine.load(k); }
+      else location.hash = k;
+    };
+  });
+}
+$('#homeFilters').addEventListener('click', e=>{  const b = e.target.closest('.filter-btn');
   if(!b) return;
   $$('#homeFilters .filter-btn').forEach(x=>x.classList.remove('active'));
   b.classList.add('active');
@@ -1617,7 +1652,7 @@ MOD.base = {
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>',
   setDesc:'',
   stageDesc:'橙色=当前计算项，绿色=已得出结果，灰色=尚未操作；十转二最后展示余数逆序（倒排）读取。',
-  initDesc:'点击「自动演示」或「下一步」，观看进制转换的手写推导过程。',
+  initDesc:'点击「播放」或「下一步」，观看进制转换的手写推导过程。',
   currentSub:'bin2dec',
   subTabs:[
     {id:'bin2dec', label:'二转十',   method:'按权展开'},
@@ -2073,7 +2108,7 @@ MOD.base = {
       ${this._head(label,'准备就绪')}
       <div style="text-align:center;padding:clamp(20px,4vw,36px) 0;color:#94A3B8">
         <div style="font-size:clamp(15px,2.2vw,18px);margin-bottom:10px">使用 <b style="color:#4F6BFF">${method}</b></div>
-        <div style="font-size:clamp(13px,1.8vw,15px)">点击「自动演示」或「下一步」开始手写推导</div>
+        <div style="font-size:clamp(13px,1.8vw,15px)">点击「播放」或「下一步」开始手写推导</div>
       </div>`);
   },
 
@@ -2223,7 +2258,7 @@ MOD.enc = {
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7M16 15l5 5M16 20l5-5"/></svg>',
   setDesc:'',
   stageDesc:'每步只显示当前计算内容，点击「上一步」可回看之前步骤；顶部流程节点显示当前进度。',
-  initDesc:'点击「自动演示」或「下一步」，观看字符编码的逐步推导过程。',
+  initDesc:'点击「播放」或「下一步」，观看字符编码的逐步推导过程。',
   currentSub:'ascii',
   subTabs:[
     {id:'ascii',label:'ASCII码值',method:'字符→8位二进制→十进制→十六进制'},
@@ -2727,7 +2762,7 @@ MOD.enc = {
     $('#stage').innerHTML=`<div class="stage-hd"><span>${labelMap[sub]||'字符编码'}</span><span class="state">准备就绪</span></div>
       <div style="text-align:center;padding:clamp(16px,3vw,28px) 0;color:#94A3B8">
         <div style="font-size:clamp(13px,1.8vw,16px);margin-bottom:8px">使用 <b style="color:${this.color}">${info.method||''}</b></div>
-        <div style="font-size:clamp(13px,1.6vw,15px)">点击「自动演示」或「下一步」开始逐步推导</div>
+        <div style="font-size:clamp(13px,1.6vw,15px)">点击「播放」或「下一步」开始逐步推导</div>
       </div>`;
   },
   generate(){
@@ -2803,7 +2838,7 @@ MOD.media = {
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>',
   setDesc:'',
   stageDesc:'每步只显示当前计算内容，点击「上一步」可回看之前步骤；关键数字放大显示。',
-  initDesc:'点击「自动演示」或「下一步」，一步步代入公式算出文件容量。',
+  initDesc:'点击「播放」或「下一步」，一步步代入公式算出文件容量。',
   currentSub:'audio',
   subTabs:[
     {id:'audio',label:'音频容量',method:'采样率×位深×声道×时长÷8'},
@@ -3148,7 +3183,7 @@ MOD.media = {
     $('#stage').innerHTML=`<div class="stage-hd"><span>${labelMap[sub]||'音视频容量'}</span><span class="state">准备就绪</span></div>
       <div style="text-align:center;padding:clamp(16px,3vw,28px) 0;color:#94A3B8">
         <div style="font-size:clamp(13px,1.8vw,16px);margin-bottom:8px">使用 <b style="color:${this.color}">${info.method||''}</b></div>
-        <div style="font-size:clamp(13px,1.6vw,15px)">点击「自动演示」或「下一步」开始手写推导</div>
+        <div style="font-size:clamp(13px,1.6vw,15px)">点击「播放」或「下一步」开始手写推导</div>
       </div>`;
   },
   generate(){
@@ -3229,7 +3264,7 @@ MOD.ip = {
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>',
   setDesc:'输入 IP 地址并选择子网前缀；各子页面独立演示对应计算。',
   stageDesc:'蓝色=网络位，绿色=主机位，橙色=AND 结果或变化位；32 位二进制按 8 位一组加点分隔，与点分十进制格式一致。',
-  initDesc:'点击「自动演示」或「下一步」，观看 IP 分类与子网计算的手写推导。',
+  initDesc:'点击「播放」或「下一步」，观看 IP 分类与子网计算的手写推导。',
   currentSub:'classify',
   subTabs:[
     {id:'classify', label:'地址分类', method:'按第一段判定'},
@@ -3715,7 +3750,7 @@ MOD.ip = {
     $('#stage').innerHTML = `<div class="stage-hd"><span>${labelMap[sub]||'IP 与子网'}</span><span class="state">准备就绪</span></div>
       <div style="text-align:center;padding:clamp(16px,3vw,28px) 0;color:#94A3B8">
         <div style="font-size:clamp(13px,1.8vw,16px);margin-bottom:8px">使用 <b style="color:#06B6D4">${info.method||''}</b></div>
-        <div style="font-size:clamp(13px,1.6vw,15px)">点击「自动演示」或「下一步」开始手写推导</div>
+        <div style="font-size:clamp(13px,1.6vw,15px)">点击「播放」或「下一步」开始手写推导</div>
       </div>`;
   },
   generate(){
@@ -3895,7 +3930,7 @@ MOD.excel = {
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
   setDesc:'在上方选择复制方向（上 / 下 / 左 / 右）与步数（1~3 格）；函数演示固定区域 A1:D4。',
   stageDesc:'橙色=相对/变化部分，绿色=锁定/计入，灰色虚线=未偏移；观察所选方向上引用的偏移规律与各函数的计入规则。',
-  initDesc:'点击「自动演示」，观看公式引用变化或函数逐步判断计入/忽略。',
+  initDesc:'点击「播放」，观看公式引用变化或函数逐步判断计入/忽略。',
   currentSub:'ref_rel',
   /* 用户所选复制方向与步数（默认向右 2 格） */
   _dir:'right', _steps:2,
@@ -4347,11 +4382,11 @@ MOD.excel = {
     const sub = this.currentSub;
     const info = this.subTabs.find(t=>t.id === sub) || {};
     const labelMap = { ref_rel:'相对引用复制', ref_abs:'绝对引用复制', ref_mix:'混合引用复制', func:'统计函数与数据类型' };
-    let hint = '点击「自动演示」或「下一步」开始推导';
+    let hint = '点击「播放」或「下一步」开始推导';
     if(sub !== 'func'){
       const { N, L } = this._refLayout();
       const anchor = this.colLetter(L.anchorCol) + L.anchorRow;
-      hint = `在上方选择复制方向与步数（当前：向${L.label} ${N} 格，起点 ${anchor}），点击「自动演示」开始推导`;
+      hint = `在上方选择复制方向与步数（当前：向${L.label} ${N} 格，起点 ${anchor}），点击「播放」开始推导`;
     }
     $('#stage').innerHTML = `<div class="stage-hd"><span>${labelMap[sub]||'Excel 公式'}</span><span class="state">准备就绪</span></div>
       <div style="text-align:center;padding:clamp(16px,3vw,28px) 0;color:#94A3B8">
@@ -4441,7 +4476,7 @@ MOD.pyexpr = {
   icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
   setDesc: '在上方选择要浏览的类型 / 运算符类别 / 函数；优先级页面可选择预设表达式或自行输入简单表达式。',
   stageDesc: '橙色 = 当前正在讲解 / 计算的内容，绿色 = 已完成，灰色 = 待浏览。',
-  initDesc: '点击「自动演示」或「下一步」，逐个浏览数据类型、运算符、优先级化简与内置函数。',
+  initDesc: '点击「播放」或「下一步」，逐个浏览数据类型、运算符、优先级化简与内置函数。',
   currentSub: 'datatype',
   subTabs: [
     { id: 'datatype', label: '数据类型', method: 'int · str · list …' },
@@ -5170,7 +5205,7 @@ MOD.pyexpr = {
     $('#stage').innerHTML = `<div class="stage-hd"><span>${labelMap[this.currentSub] || 'Python 表达式'}</span><span class="state">准备就绪</span></div>
       <div class="step-title"><span class="st-dot"></span>${tab ? tab.label : ''}</div>
       <div style="text-align:center;padding:clamp(18px,3.5vw,30px) 0;color:#94A3B8">
-        <div style="font-size:clamp(13px,1.9vw,16px);margin-bottom:8px">点击「自动演示」或「下一步」开始浏览</div>
+        <div style="font-size:clamp(13px,1.9vw,16px);margin-bottom:8px">点击「播放」或「下一步」开始浏览</div>
         <div style="font-size:clamp(12.5px,1.6vw,14px)">橙色 = 当前项 · 绿色 = 已完成 · 灰色 = 待浏览</div>
       </div>`;
   },
@@ -5241,7 +5276,7 @@ MOD.pystruct = {
   icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/><path d="M10 7h4M10 17h4M7 10v4M17 10v4"/></svg>',
   setDesc: '可直接修改代码框中的示例，或点击预设按钮切换结构；改动后自动生成演示步骤。',
   stageDesc: '蓝色高亮 = 当前执行行，灰色 = 已执行，半透明 = 被跳过；变量面板常驻显示，橙色闪烁 = 刚变化。',
-  initDesc: '点击「自动演示」或「下一步」，逐步观看程序执行过程；可在上方代码框中自定义 Python 代码。',
+  initDesc: '点击「播放」或「下一步」，逐步观看程序执行过程；可在上方代码框中自定义 Python 代码。',
   currentSub: 'seq',
   subTabs: [
     { id: 'seq', label: '顺序结构', method: '逐行执行' },
@@ -5847,7 +5882,7 @@ print(a)`
       <div class="ps-cols">
         <div class="ps-panel">
           <div class="zone-label">变量监控面板（实时）</div>
-          <div class="var-rack"><div class="ps-empty">（点击「下一步」或「自动演示」开始执行）</div></div>
+          <div class="var-rack"><div class="ps-empty">（点击「下一步」或「播放」开始执行）</div></div>
         </div>
         <div class="ps-panel">
           <div class="zone-label">控制台输出</div>
@@ -6697,7 +6732,7 @@ MOD.tree = {
     if (!this._t || !this._t.rootId) { this.renderBuildStage(); return; }
     this.renderWalk({ visited: [], curId: null, queue: [], done: false });
     $('#stage').innerHTML += `<div class="annot" style="text-align:center;margin-top:8px;line-height:1.6">
-      使用 <b>${this.subMeta().rule}</b>；点击「自动演示」或「下一步」开始遍历</div>`;
+      使用 <b>${this.subMeta().rule}</b>；点击「播放」或「下一步」开始遍历</div>`;
   },
 
   generate() {
@@ -7352,7 +7387,7 @@ MOD.graph = {
     if (!this._g || this._g.nodes.length === 0) { this.renderBuildStage(); return; }
     this.renderWalk({ visited: [], curId: null, waiting: [], dist: null, done: false });
     $('#stage').innerHTML += `<div class="annot" style="text-align:center;margin-top:8px;line-height:1.6">
-      使用 <b>${this.subMeta().rule}</b>；点击「自动演示」或「下一步」开始搜索</div>`;
+      使用 <b>${this.subMeta().rule}</b>；点击「播放」或「下一步」开始搜索</div>`;
   },
 
   generate() {
