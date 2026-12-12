@@ -159,8 +159,8 @@ body::before{
 .stage::-webkit-scrollbar-thumb{background:rgba(79,107,255,.28);border-radius:99px}
 .stage::-webkit-scrollbar-track{background:transparent}
 .deck{
-  display:flex;flex-wrap:wrap;justify-content:center;align-content:center;
-  gap:clamp(8px,1vw,14px);width:100%;margin-block:auto;margin-inline:auto;padding:2px 0;
+  display:grid;grid-template-columns:repeat(var(--cols,5),var(--cw,110px));justify-content:center;align-content:center;
+  gap:clamp(8px,1vw,14px);width:100%;padding:0;
 }
 .card{
   position:relative;width:var(--cw,clamp(80px,8.4vw,132px));flex:0 0 auto;aspect-ratio:5/7;perspective:1100px;cursor:pointer;
@@ -549,9 +549,24 @@ function layoutDeck(){
     bestC = Math.max(1, Math.floor((W + gap) / (w + gap)));
   }
 
-  deckEl.style.setProperty('--cw', w.toFixed(1) + 'px');
-  // +2px 容差，避免亚像素取整导致一行少放一张
-  deckEl.style.maxWidth = Math.min(bestC * w + (bestC - 1) * gap + 2, W).toFixed(1) + 'px';
+  deckEl.style.setProperty('--cols', bestC);
+  // 先用几何算式做一次微调（不受入场动画 transform 影响）
+  const availW = stage.clientWidth;
+  const availH = stage.clientHeight - 4;
+  for(let k = 0; k < 10; k++){
+    const rows = Math.ceil(n / bestC);
+    const needW = bestC * w + (bestC - 1) * gap;
+    const needH = rows * (w * 7 / 5) + (rows - 1) * gap + rows * 0.5;
+    if(needW <= availW + 0.4 && needH <= availH + 0.4) break;
+    w *= Math.min(availW / needW, availH / needH, 1) * 0.998;
+  }
+  // 再以真实滚动高度兜底，确保舞台上永不出现裁剪/滚动条
+  for(let k = 0; k < 14; k++){
+    deckEl.style.setProperty('--cw', w.toFixed(2) + 'px');
+    if(stage.scrollHeight <= stage.clientHeight + 0.5) break;
+    w *= 0.99;
+  }
+  deckEl.style.setProperty('--cw', w.toFixed(2) + 'px');
 }
 
 /* 根据牌宽和姓名长度自适应字号（不放大的先测量，避免单字换行） */
