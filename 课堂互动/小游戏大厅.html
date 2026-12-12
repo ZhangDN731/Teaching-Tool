@@ -317,11 +317,12 @@ h2{font-size:17px;font-weight:700;color:var(--text)}
  * 进制转化：位显示区（中列内）
  * ================================================================ */
 .bc-bits-wrap{
-  display:flex;justify-content:center;width:100%;
+  display:flex;justify-content:flex-start;width:100%;
   overflow-x:auto;padding:4px 0;
 }
 .bc-bits{
   display:flex;gap:6px;align-items:flex-end;
+  margin:0 auto;
 }
 .bc-bit{
   display:flex;flex-direction:column;align-items:center;gap:5px;
@@ -378,6 +379,39 @@ h2{font-size:17px;font-weight:700;color:var(--text)}
   width:11px;height:11px;border-radius:50%;
   background:var(--accent);flex:none;
   box-shadow:0 0 0 3px var(--accent-soft);
+}
+
+/* ================================================================
+ * 进制转化：每位作答倒计时
+ * ================================================================ */
+.bc-timer{
+  display:flex;align-items:center;gap:10px;
+  width:100%;max-width:340px;
+  transition:opacity .2s ease;
+}
+.bc-timer-bar{
+  flex:1;height:12px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--border);
+  overflow:hidden;
+}
+.bc-timer-fill{
+  height:100%;width:100%;border-radius:999px;
+  background:linear-gradient(90deg,#22C55E,#38BDF8);
+  transition:width .1s linear,background .3s ease;
+}
+.bc-timer-text{
+  flex:none;min-width:58px;text-align:right;
+  font-size:15px;font-weight:800;color:var(--text-2);
+  font-family:"Consolas","Courier New",monospace;
+}
+.bc-timer.warn .bc-timer-fill{background:linear-gradient(90deg,#F59E0B,#EF4444)}
+.bc-timer.warn .bc-timer-text{color:var(--red)}
+.bc-timer.warn .bc-timer-bar{animation:bcTimerBlink .6s ease-in-out infinite}
+.bc-timer.off .bc-timer-fill{background:var(--border)}
+.bc-timer.off .bc-timer-text{color:var(--text-3)}
+@keyframes bcTimerBlink{
+  0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}
+  50%{box-shadow:0 0 0 3px rgba(239,68,68,0.18)}
 }
 
 /* ================================================================
@@ -611,6 +645,10 @@ h2{font-size:17px;font-weight:700;color:var(--text)}
   flex:1;min-width:0;border:none;background:transparent;outline:none;
   font-size:16px;color:var(--text);font-family:inherit;min-height:36px;
 }
+.cs-upload-row{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
+.cs-upload-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cs-upload-info{font-size:12px;color:var(--text-3)}
+.cs-upload-info strong{color:var(--accent)}
 
 /* ================================================================
  * 飞行棋全屏模式
@@ -1104,7 +1142,7 @@ h2{font-size:17px;font-weight:700;color:var(--text)}
       <div style="text-align:center;margin-bottom:10px">
         <span class="capsule">CLASSROOM FLIGHT CHESS · 多人桌游</span>
         <h2 style="margin-top:8px">课堂飞行棋</h2>
-        <p class="desc">2-6人从各自起点出发顺时针走一圈；知识问答 / 真心话 / 大冒险 / 试卷挑战 / 进监狱 / 幸运格，先走完一圈回到自己起点获胜</p>
+        <p class="desc">2-8人从各自起点出发顺时针走一圈；知识问答 / 真心话 / 大冒险 / 试卷挑战 / 进监狱 / 幸运格，先走完一圈回到自己起点获胜</p>
       </div>
 
       <!-- 玩家设置区 -->
@@ -1117,11 +1155,27 @@ h2{font-size:17px;font-weight:700;color:var(--text)}
             <button type="button" class="cs-count-btn" data-count="4">4 人</button>
             <button type="button" class="cs-count-btn" data-count="5">5 人</button>
             <button type="button" class="cs-count-btn" data-count="6">6 人</button>
+            <button type="button" class="cs-count-btn" data-count="7">7 人</button>
+            <button type="button" class="cs-count-btn" data-count="8">8 人</button>
           </div>
         </div>
         <div class="cs-setup-block">
-          <div class="cs-setup-label">玩家名字</div>
+          <div class="cs-setup-label">玩家名字（可手动输入，或上传TXT名单后随机抽取）</div>
           <div class="cs-name-grid" id="csNameGrid"></div>
+          <div class="cs-upload-row">
+            <input type="file" id="csFileInput" accept=".txt" style="display:none" onchange="csHandleFile(event)">
+            <div class="cs-upload-btns">
+              <button type="button" class="btn btn-secondary btn-tight" onclick="$('csFileInput').click()">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                导入名单
+              </button>
+              <button type="button" class="btn btn-secondary btn-tight" onclick="csRandomNames()">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                随机抽取
+              </button>
+            </div>
+            <span class="cs-upload-info" id="csUploadInfo">未导入名单，随机抽取需先导入TXT</span>
+          </div>
         </div>
         <div class="btn-row" style="margin-top:16px">
           <button class="btn btn-primary" onclick="chessStartGame()">
@@ -1183,6 +1237,16 @@ h2{font-size:17px;font-weight:700;color:var(--text)}
             <input type="number" class="input-num bc-range-input" id="bc-max" value="255" min="2" max="65535">
           </div>
         </div>
+        <div class="bc-setup-block">
+          <div class="bc-setup-label">每位限时（倒计时结束未作答自动判错）</div>
+          <div class="bc-count-row" id="bcLimitRow">
+            <button type="button" class="bc-count-btn" data-limit="10">10 秒</button>
+            <button type="button" class="bc-count-btn active" data-limit="15">15 秒</button>
+            <button type="button" class="bc-count-btn" data-limit="20">20 秒</button>
+            <button type="button" class="bc-count-btn" data-limit="30">30 秒</button>
+            <button type="button" class="bc-count-btn" data-limit="0">不限时</button>
+          </div>
+        </div>
         <div class="btn-row" style="margin-top:16px">
           <button class="btn btn-primary" onclick="bcStartGame()">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
@@ -1222,6 +1286,12 @@ h2{font-size:17px;font-weight:700;color:var(--text)}
             <div class="bc-turn" id="bcTurn">
               <span class="bc-turn-dot" id="bcTurnDot"></span>
               <span id="bcTurnText">等待开始</span>
+            </div>
+
+            <!-- 作答倒计时 -->
+            <div class="bc-timer" id="bcTimer">
+              <div class="bc-timer-bar"><div class="bc-timer-fill" id="bcTimerFill"></div></div>
+              <span class="bc-timer-text" id="bcTimerText">15s</span>
             </div>
 
             <!-- 输入显示 -->
@@ -1365,6 +1435,7 @@ function switchTab(name){
   window.scrollTo({top:0,behavior:'instant'});
   if(name==='wheel'){ setTimeout(fitCanvas, 50); }
   if(name==='chess' && csPlaying){ setTimeout(()=>{ csMeasureCells(); csPlacePieces(); }, 60); }
+  if(name === 'baseconv'){ bcResumeTimer(); } else { bcPauseTimer(); }
 }
 document.querySelectorAll('.tab-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>switchTab(btn.dataset.tab));
@@ -1560,6 +1631,10 @@ let bcCurrentBit = 0;
 let bcInputStr = '';
 let bcRound = 0;
 let bcUploadedNames = [];
+let bcLimit = 15;          // 每位作答限时（秒），0 表示不限时
+let bcTimerId = null;      // setInterval 句柄
+let bcTimerDeadline = 0;   // 计时结束时间戳
+let bcTimerRemain = null;  // 暂停时保留的剩余毫秒
 
 /* 初始化设置区 */
 function bcInit(){
@@ -1573,6 +1648,127 @@ function bcInit(){
       bcRenderNameGrid();
     });
   });
+  document.querySelectorAll('#bcLimitRow .bc-count-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#bcLimitRow .bc-count-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      bcLimit = parseInt(btn.dataset.limit, 10);
+      bcResetTimerUI();
+    });
+  });
+  bcResetTimerUI();
+}
+
+/* ---- 每位作答倒计时 ---- */
+function bcStopTimer(){
+  if(bcTimerId){ clearInterval(bcTimerId); bcTimerId = null; }
+}
+
+/* 不在计时时把倒计时条复位成设置值的样子 */
+function bcResetTimerUI(){
+  bcStopTimer();
+  const wrap = $('bcTimer'), fill = $('bcTimerFill'), text = $('bcTimerText');
+  if(!wrap) return;
+  wrap.classList.remove('warn');
+  if(bcLimit > 0){
+    wrap.classList.remove('off');
+    fill.style.width = '100%';
+    text.textContent = bcLimit + 's';
+  } else {
+    wrap.classList.add('off');
+    fill.style.width = '100%';
+    text.textContent = '不限时';
+  }
+}
+
+/* 当前位开始计时 */
+function bcStartTimer(){
+  bcStopTimer();
+  bcTimerRemain = null;
+  const wrap = $('bcTimer'), fill = $('bcTimerFill'), text = $('bcTimerText');
+  if(!wrap) return;
+  wrap.classList.remove('warn');
+  if(!bcPlaying || bcLimit <= 0){
+    wrap.classList.toggle('off', bcLimit <= 0);
+    fill.style.width = '100%';
+    text.textContent = bcLimit > 0 ? bcLimit + 's' : '不限时';
+    return;
+  }
+  bcRunCountdown(bcLimit * 1000, bcLimit * 1000);
+}
+
+/* 跑一段倒计时：total 总时长、remain 本次剩余 */
+function bcRunCountdown(total, remain){
+  const wrap = $('bcTimer'), fill = $('bcTimerFill'), text = $('bcTimerText');
+  if(!wrap) return;
+  wrap.classList.remove('off');
+  wrap.classList.toggle('warn', remain <= 5000);
+  fill.style.width = (remain / total * 100).toFixed(1) + '%';
+  text.textContent = Math.ceil(remain / 1000) + 's';
+  bcTimerDeadline = Date.now() + remain;
+  bcTimerId = setInterval(()=>{
+    const left = bcTimerDeadline - Date.now();
+    if(left <= 0){
+      bcStopTimer();
+      bcTimerRemain = null;
+      fill.style.width = '0%';
+      text.textContent = '0s';
+      bcOnTimeout();
+      return;
+    }
+    fill.style.width = (left / total * 100).toFixed(1) + '%';
+    text.textContent = Math.ceil(left / 1000) + 's';
+    wrap.classList.toggle('warn', left <= 5000);
+  }, 100);
+}
+
+/* 切到其他页签时暂停计时，切回来接着走 */
+function bcPauseTimer(){
+  if(!bcTimerId) return;
+  bcTimerRemain = Math.max(0, bcTimerDeadline - Date.now());
+  bcStopTimer();
+}
+
+function bcResumeTimer(){
+  if(!bcPlaying || bcLimit <= 0 || bcTimerRemain === null) return;
+  if(bcCurrentBit >= bcBits.length) return;
+  const remain = bcTimerRemain;
+  bcTimerRemain = null;
+  bcRunCountdown(bcLimit * 1000, remain);
+}
+
+/* 超时：按答错处理 */
+function bcOnTimeout(){
+  if(!bcPlaying || bcCurrentBit >= bcBits.length) return;
+  const bit = bcBits[bcCurrentBit];
+  const player = bcPlayers[bit.playerIndex];
+  bit.status = 'wrong';
+  bit.guess = '超时';
+  $('bcMsg').textContent = player.name + ' 超时未作答！正确答案是 ' + bit.digit;
+  $('bcMsg').className = 'bc-msg wrong';
+  bcAddHistory('第' + (bcCurrentBit+1) + '位 ' + player.name + ' 超时未答 ⏱（正确：' + bit.digit + '）', true);
+  bcRenderBits();
+  bcInputStr = '';
+  bcRenderReadout();
+  bcStopTimer();
+  /* 与答错一致：惩罚弹窗关闭后进入下一位 */
+  bcShowPunishment(player, bcAdvanceBit);
+}
+
+/* 当前位结束，轮到下一位（或本题完成） */
+function bcAdvanceBit(){
+  bcCurrentBit++;
+  if(bcCurrentBit < bcBits.length){
+    bcBits[bcCurrentBit].status = 'current';
+    bcRenderBits();
+    bcUpdateTurn();
+    $('bcMsg').textContent = '请当前玩家作答';
+    $('bcMsg').className = 'bc-msg';
+    bcStartTimer();
+  } else {
+    bcUpdateTurn();
+    bcRoundComplete();
+  }
 }
 
 function bcRenderNameGrid(){
@@ -1712,6 +1908,7 @@ function bcGenQuestion(){
   bcUpdateTurn();
   $('bcMsg').textContent = '第 ' + bcRound + ' 题：请当前玩家作答';
   $('bcMsg').className = 'bc-msg';
+  bcStartTimer();
 
   /* 清空历史记录的旧内容，保留标题 */
   $('bc-history').innerHTML =
@@ -1790,6 +1987,7 @@ function bcConfirm(){
 
   if(guess === bit.digit){
     /* 猜对 */
+    bcStopTimer();
     bit.status = 'correct';
     bit.guess = guess;
     $('bcMsg').textContent = player.name + ' 猜对了！是 ' + bit.digit;
@@ -1798,17 +1996,10 @@ function bcConfirm(){
     bcRenderBits();
     bcInputStr = '';
     bcRenderReadout();
-    bcCurrentBit++;
-    if(bcCurrentBit < bcBits.length){
-      bcBits[bcCurrentBit].status = 'current';
-      bcRenderBits();
-      bcUpdateTurn();
-    } else {
-      bcUpdateTurn();
-      bcRoundComplete();
-    }
+    bcAdvanceBit();
   } else {
     /* 猜错 */
+    bcStopTimer();
     bit.status = 'wrong';
     bit.guess = guess;
     $('bcMsg').textContent = player.name + ' 猜错了！正确答案是 ' + bit.digit;
@@ -1818,20 +2009,7 @@ function bcConfirm(){
     bcInputStr = '';
     bcRenderReadout();
     /* 弹出惩罚，关闭后进入下一位 */
-    const isLast = bcCurrentBit >= bcBits.length - 1;
-    bcShowPunishment(player, ()=>{
-      bcCurrentBit++;
-      if(bcCurrentBit < bcBits.length){
-        bcBits[bcCurrentBit].status = 'current';
-        bcRenderBits();
-        bcUpdateTurn();
-        $('bcMsg').textContent = '请当前玩家作答';
-        $('bcMsg').className = 'bc-msg';
-      } else {
-        bcUpdateTurn();
-        bcRoundComplete();
-      }
-    });
+    bcShowPunishment(player, bcAdvanceBit);
   }
 }
 
@@ -1848,6 +2026,7 @@ function bcShowPunishment(player, onClose){
 /* 本题完成 */
 function bcRoundComplete(){
   bcPlaying = false;
+  bcStopTimer();
   const correctCount = bcBits.filter(b=>b.status==='correct').length;
   const wrongCount = bcBits.filter(b=>b.status==='wrong').length;
   bcAddHistory('─── 本题完成：正确 ' + correctCount + ' 位，错误 ' + wrongCount + ' 位 ───', false);
@@ -1868,6 +2047,8 @@ function bcNextRound(){
 /* 结束游戏 */
 function bcEndGame(){
   bcPlaying = false;
+  bcStopTimer();
+  bcResetTimerUI();
   $('bcSetup').style.display = 'block';
   $('bcGame').style.display = 'none';
 }
@@ -1880,7 +2061,8 @@ function bcAddHistory(text, isWrong){
   const p = document.createElement('p');
   p.textContent = text;
   if(isWrong) p.style.color = 'var(--red)';
-  box.prepend(p);
+  box.appendChild(p);
+  box.scrollTop = box.scrollHeight;
 }
 
 /* 键盘事件 */
@@ -1986,189 +2168,149 @@ const BANK = {
 };
 
 /* ============================================================
- * 10 科题库（河北单招基础难度）
+ * 10 科题库（河北单招 · 中等难度：需辨析 / 计算 / 推理）
  * 每题：{q, options:[A,B,C,D], answer:0-3, explain}
  * ============================================================ */
 const QUIZ_BANK = {
 "语文": [
-  {q:"下列词语中加点字读音完全正确的一项是？", options:["踌躇(zhù)","踌躇(chú)","踌躇(shóu)","踌躇(cóu)"], answer:1, explain:"躇读chú，踌躇意为犹豫不决。"},
-  {q:"《论语》的编者是？", options:["孔子","孔子弟子及再传弟子","孟子","老子"], answer:1, explain:"《论语》由孔子弟子及再传弟子整理汇编而成。"},
-  {q:"成语\"画蛇添足\"比喻？", options:["多此一举","锦上添花","画龙点睛","事半功倍"], answer:0, explain:"画蛇添足比喻做了多余的事，反而不合适。"},
-  {q:"\"床前明月光\"的作者是？", options:["杜甫","李白","白居易","王维"], answer:1, explain:"出自李白《静夜思》。"},
-  {q:"下列词语书写完全正确的是？", options:["按部就班","按步就班","按部就搬","案部就班"], answer:0, explain:"正确写法为\"按部就班\"。"},
-  {q:"\"忽如一夜春风来\"的下一句是？", options:["千树万树梨花开","春风又绿江南岸","二月春风似剪刀","春风送暖入屠苏"], answer:0, explain:"出自岑参《白雪歌送武判官归京》。"},
-  {q:"我国第一部诗歌总集是？", options:["《楚辞》","《诗经》","《论语》","《尚书》"], answer:1, explain:"《诗经》是我国第一部诗歌总集。"},
-  {q:"\"落红不是无情物\"下一句是？", options:["化作春泥更护花","润物细无声","春风吹又生","霜叶红于二月花"], answer:0, explain:"出自龚自珍《己亥杂诗》。"},
-  {q:"\"唐宋八大家\"中不包括？", options:["韩愈","柳宗元","苏轼","李白"], answer:3, explain:"唐宋八大家为韩愈、柳宗元、三苏、欧阳修、王安石、曾巩，无李白。"},
-  {q:"\"海内存知己\"下一句是？", options:["天涯若比邻","天涯共此时","儿女共沾巾","同是天涯沦落人"], answer:0, explain:"出自王勃《送杜少府之任蜀州》。"},
-  {q:"成语\"守株待兔\"寓意？", options:["心存侥幸，不劳而获","坚持不懈","亡羊补牢","掩耳盗铃"], answer:0, explain:"比喻死守狭隘经验，心存侥幸。"},
-  {q:"《西游记》的作者是？", options:["罗贯中","施耐庵","吴承恩","曹雪芹"], answer:2, explain:"《西游记》为明代吴承恩所著。"},
-  {q:"\"但愿人长久\"下一句是？", options:["千里共婵娟","把酒问青天","明月几时有","天涯共此时"], answer:0, explain:"出自苏轼《水调歌头》。"},
-  {q:"下列句子运用比喻修辞的是？", options:["叶子出水很高，像亭亭的舞女的裙","他好像去过那里","这道题好像做错了","他今天好像很高兴"], answer:0, explain:"A项把荷叶比作舞女的裙，是比喻；其余为猜测语气。"},
-  {q:"\"谁知盘中餐\"下一句是？", options:["粒粒皆辛苦","汗滴禾下土","春种一粒粟","四海无闲田"], answer:0, explain:"出自李绅《悯农》。"},
-  {q:"下列句子没有语病的一项是？", options:["通过这次活动，使我明白了道理","这次活动使我明白了道理","我大约用了整整一小时","他不仅会唱歌，而且会跳舞很好"], answer:1, explain:"A项缺主语，C项\"大约\"与\"整整\"矛盾，D项语序不当。"}
+  {q:"下列句子中，成语使用恰当的一项是？", options:["他的演讲抑扬顿挫，赢得阵阵掌声","这篇文章文不加点，读起来十分费劲","面对险情，他首当其冲地冲了上去","同学们对这个问题见仁见智，最后统一了看法"], answer:0, explain:"文不加点指文章一气写成、无需修改，不是没有标点；首当其冲指最先受到攻击或遭遇灾难，不是带头冲锋；见仁见智指各人见解不同，与统一看法矛盾。"},
+  {q:"下列句子没有语病的一项是？", options:["能否养成良好习惯，是提高成绩的关键","通过这次社会实践，使我增长了见识","学校开展了以书香校园为主题的读书活动","比赛的胜负，取决于队员们是否团结"], answer:2, explain:"A、D两面对一面；B项介词滥用导致缺主语；C项搭配完整、表意明确。"},
+  {q:"下列句中加点词的意义与“三顾臣于草庐之中”的“顾”相同的一项是？", options:["顾不如蜀鄙之僧哉","顾野有麦场","将军宜枉驾顾之","顾念蓄劣物终无所用"], answer:2, explain:"例句的顾为拜访；A为难道、反而，B为回头看，D为但是；C项同样表示拜访。"},
+  {q:"下列作品、作者、朝代对应有误的一项是？", options:["《师说》—韩愈—唐代","《岳阳楼记》—范仲淹—北宋","《聊斋志异》—蒲松龄—清代","《窦娥冤》—王实甫—元代"], answer:3, explain:"《窦娥冤》的作者是元代的关汉卿，王实甫的代表作是《西厢记》。"},
+  {q:"与“锲而不舍，金石可镂”所讲道理最接近的一项是？", options:["不积跬步，无以至千里","青，取之于蓝，而青于蓝","君子生非异也，善假于物也","蓬生麻中，不扶而直"], answer:0, explain:"两句都强调坚持不懈、日积月累；B讲学习可以提高自己，C讲借助外物，D讲环境的影响。"},
+  {q:"依次填入下列横线处最恰当的一组是？①这部纪录片真实地____了老兵的生活。②他的建议虽然尖锐，但很____。③新政策____了企业负担。", options:["反应 中肯 减轻","反映 中肯 减轻","反映 中间 减少","反应 中肯 减少"], answer:1, explain:"反映指如实呈现，反应指回应；中肯指恰当、切中要害；减轻负担为固定搭配。"},
+  {q:"“无边落木萧萧下，不尽长江滚滚来”出自杜甫的哪首诗？", options:["《望岳》","《登高》","《春望》","《茅屋为秋风所破歌》"], answer:1, explain:"出自《登高》，此联以落木、长江写秋景，被称为古今七律第一。"},
+  {q:"与“沉舟侧畔千帆过，病树前头万木春”作者相同的一项是？", options:["先天下之忧而忧","千淘万漉虽辛苦，吹尽狂沙始到金","醉翁之意不在酒","山重水复疑无路"], answer:1, explain:"例句与B项均为刘禹锡所作；A为范仲淹，C为欧阳修，D为陆游。"},
+  {q:"“以”字的用法与“以刀劈狼首”相同的一项是？", options:["以是人多以书假余","以君之力，曾不能损魁父之丘","以钱覆其口","虽乘奔御风，不以疾也"], answer:2, explain:"例句的以表示用、拿；A项前一个以是因此，B项是以是凭，D项是以是认为；C项同为用。"},
+  {q:"下列词语书写完全正确的一项是？", options:["一愁莫展","迫不急待","一如既往","变本加利"], answer:2, explain:"正确写法依次为一筹莫展、迫不及待、一贯正确的一如既往、变本加厉。"},
+  {q:"“这次活动的目的是为了提高同学们的环保意识”属于哪种语病？", options:["语序不当","成分赘余","搭配不当","不合逻辑"], answer:1, explain:"目的是与为了语义重复，删去其一即可，属成分赘余。"},
+  {q:"下列称谓语使用正确的一项是？", options:["令尊指自己的父亲","令尊指对方的父亲","令堂指对方的父亲","家父指对方的父亲"], answer:1, explain:"令尊、令堂分别尊称对方的父亲、母亲；家父是谦称自己的父亲。"}
 ],
 "数学": [
-  {q:"计算：3 + 5 × 2 = ？", options:["16","13","10","11"], answer:1, explain:"先乘除后加减：3+10=13。"},
-  {q:"2的3次方等于？", options:["6","8","9","12"], answer:1, explain:"2³=2×2×2=8。"},
-  {q:"方程 2x + 4 = 10 的解是？", options:["x=2","x=3","x=4","x=5"], answer:1, explain:"2x=6，x=3。"},
-  {q:"三角形内角和为？", options:["90°","180°","270°","360°"], answer:1, explain:"三角形内角和恒为180°。"},
-  {q:"半径为r的圆面积公式是？", options:["2πr","πr²","πd","2πr²"], answer:1, explain:"圆面积 S=πr²。"},
-  {q:"从1到10中随机抽一个数，抽到偶数的概率？", options:["1/2","1/3","1/4","2/5"], answer:0, explain:"偶数有2,4,6,8,10共5个，概率5/10=1/2。"},
-  {q:"函数 y=2x+1 中，当x=3时 y=？", options:["5","6","7","8"], answer:2, explain:"y=2×3+1=7。"},
-  {q:"100的平方根是？", options:["10","20","50","100"], answer:0, explain:"10²=100。"},
-  {q:"长方形长5宽3，面积是？", options:["8","15","16","20"], answer:1, explain:"面积=长×宽=5×3=15。"},
-  {q:"绝对值 |-5| = ？", options:["-5","5","0","25"], answer:1, explain:"负数的绝对值是它的相反数。"},
-  {q:"下列哪个是质数？", options:["9","15","17","21"], answer:2, explain:"17只能被1和自身整除。"},
-  {q:"200的30%等于？", options:["30","50","60","70"], answer:2, explain:"200×0.3=60。"},
-  {q:"等差数列2,4,6,8…第10项是？", options:["18","20","22","24"], answer:1, explain:"第n项=2n，第10项=20。"},
-  {q:"直角三角形两直角边为3和4，斜边是？", options:["5","6","7","25"], answer:0, explain:"勾股定理：斜边=√(9+16)=5。"},
-  {q:"数据2,4,6,8,10的平均数是？", options:["4","5","6","7"], answer:2, explain:"总和30÷5=6。"},
-  {q:"(a+b)² 展开等于？", options:["a²+b²","a²+2ab+b²","a²-2ab+b²","a²+ab+b²"], answer:1, explain:"完全平方公式。"}
+  {q:"计算 log₂8 + log₃(1/9) 的值是？", options:["-1","0","1","5"], answer:2, explain:"log₂8=3，log₃(1/9)=log₃3⁻²=-2，所以结果为1。"},
+  {q:"等差数列中 a₁=2，公差 d=3，则 a₁₀ 等于？", options:["26","29","30","32"], answer:1, explain:"aₙ=a₁+(n-1)d=2+9×3=29。"},
+  {q:"函数 f(x)=x²-4x+3 的最小值是？", options:["-1","0","1","3"], answer:0, explain:"配方得 (x-2)²-1，当 x=2 时取最小值 -1。"},
+  {q:"从1,2,3,4,5中任取两个不同数字，其和为偶数的概率是？", options:["1/5","2/5","1/2","3/5"], answer:1, explain:"总取法 C(5,2)=10；两数同奇偶时和为偶数，3个奇数取2个有3种，2个偶数取2个有1种，概率4/10=2/5。"},
+  {q:"不等式 x²-5x+6<0 的解集是？", options:["{x|x<2 或 x>3}","{x|2<x<3}","{x|-3<x<-2}","{x|x<3}"], answer:1, explain:"因式分解得 (x-2)(x-3)<0，开口向上取两根之间，即 2<x<3。"},
+  {q:"已知 sinα=3/5，且 α 是第二象限角，则 cosα 等于？", options:["4/5","-4/5","3/4","-3/4"], answer:1, explain:"由 sin²α+cos²α=1 得 |cosα|=4/5，第二象限余弦为负，故为 -4/5。"},
+  {q:"棱长为2的正方体，其表面积是？", options:["8","12","16","24"], answer:3, explain:"表面积=6a²=6×4=24；8 是体积。"},
+  {q:"圆 x²+y²-4x+2y=0 的半径是？", options:["√5","5","√3","2"], answer:0, explain:"配方得 (x-2)²+(y+1)²=5，r=√5。"},
+  {q:"等比数列 2,6,18,… 的第4项是？", options:["36","48","54","72"], answer:2, explain:"公比 q=3，a₄=2×3³=54。"},
+  {q:"计算 (1/2)⁻² + 16^(1/4) 的值是？", options:["4","5","6","8"], answer:2, explain:"(1/2)⁻²=4，16^(1/4)=2，和为6。"},
+  {q:"某商品先涨价20%，再降价20%，最终价格与原价相比？", options:["不变","降低4%","提高4%","降低20%"], answer:1, explain:"1×(1+20%)×(1-20%)=0.96，比原价低4%。"},
+  {q:"已知 f(x)=2x+1，则 f(f(1)) 等于？", options:["3","5","7","9"], answer:2, explain:"f(1)=3，f(3)=7。"}
 ],
 "英语": [
-  {q:"\"apple\"的中文意思是？", options:["香蕉","苹果","橘子","葡萄"], answer:1, explain:"apple意为苹果。"},
-  {q:"Good morning! 的回答通常是？", options:["Good morning!","Goodbye!","Thank you!","Sorry!"], answer:0, explain:"早上见面互道Good morning。"},
-  {q:"I ___ a student. 填入？", options:["is","am","are","be"], answer:1, explain:"I 后接 am。"},
-  {q:"Thank you very much. 的回答是？", options:["You're welcome.","Yes.","No.","OK."], answer:0, explain:"不客气用You're welcome。"},
-  {q:"book的复数形式是？", options:["bookes","books","bookies","book's"], answer:1, explain:"一般情况直接加s。"},
-  {q:"下列哪个是动物？", options:["tiger","apple","chair","water"], answer:0, explain:"tiger老虎是动物。"},
-  {q:"How are you? 的回答是？", options:["I'm fine, thank you.","Goodbye.","Yes, I am.","See you."], answer:0, explain:"日常问候语。"},
-  {q:"water的中文意思是？", options:["火","水","土","木"], answer:1, explain:"water意为水。"},
-  {q:"He ___ to school every day.", options:["go","goes","going","gone"], answer:1, explain:"第三人称单数加es。"},
-  {q:"Nice to meet you. 的回答是？", options:["Nice to meet you, too.","Thank you.","Goodbye.","Sorry."], answer:0, explain:"初次见面问候的标准回答。"},
-  {q:"数字\"12\"用英语是？", options:["eleven","twelve","thirteen","ten"], answer:1, explain:"twelve意为12。"},
-  {q:"cat的中文意思是？", options:["狗","猫","鸟","鱼"], answer:1, explain:"cat意为猫。"},
-  {q:"This is ___ book.", options:["I","my","me","mine"], answer:1, explain:"形容词性物主代词my修饰名词。"},
-  {q:"red的中文意思是？", options:["蓝色","红色","绿色","黄色"], answer:1, explain:"red意为红色。"},
-  {q:"Where are you from? 的回答是？", options:["I'm from China.","I'm a teacher.","Yes, I do.","I like it."], answer:0, explain:"询问来自哪里，回答地点。"},
-  {q:"see的过去式是？", options:["see","saw","seen","seeing"], answer:1, explain:"see的过去式为不规则变化saw。"}
+  {q:"By the time we arrived, the film ______ for ten minutes.", options:["had begun","had been on","has begun","began"], answer:1, explain:"for ten minutes 表示延续，须用可延续的 be on；begin 是短暂动词，不能与时间段连用。"},
+  {q:"It is the third time that he ______ this mistake.", options:["made","makes","has made","had made"], answer:2, explain:"It is the … time that 从句用现在完成时。"},
+  {q:"The book ______ cover is red belongs to me.", options:["which","whose","that","what"], answer:1, explain:"先行词 book 与 cover 是所属关系，用 whose 引导定语从句。"},
+  {q:"______ from the top of the hill, the city looks beautiful.", options:["Seeing","Seen","To see","See"], answer:1, explain:"the city 与 see 是被动关系，用过去分词作状语。"},
+  {q:"He suggested that we ______ the meeting until next week.", options:["put off","putting off","to put off","puts off"], answer:0, explain:"suggest 表建议时，从句用 (should) + 动词原形，should 可省略。"},
+  {q:"Not until he failed the exam ______ the importance of study.", options:["he realized","he did realize","did he realize","he had realized"], answer:2, explain:"Not until 置于句首，主句部分倒装，用助动词 did + 动词原形。"},
+  {q:"The number of students in our school ______ about 2000.", options:["are","is","were","be"], answer:1, explain:"the number of 意为…的数量，谓语用单数；a number of 才接复数。"},
+  {q:"I'd rather you ______ tomorrow instead of today.", options:["come","came","will come","would come"], answer:1, explain:"would rather 后接从句表示现在或将来的愿望，用一般过去时。"},
+  {q:"The word “fragile” in the passage most probably means ______.", options:["easily broken","very expensive","quite heavy","newly made"], answer:0, explain:"fragile 意为易碎的、脆弱的。"},
+  {q:"He is used to ______ early in the morning.", options:["get up","getting up","got up","gets up"], answer:1, explain:"be used to 中的 to 是介词，后接动名词；used to 才接动词原形。"},
+  {q:"You ______ have told her the news—she already knew it.", options:["mustn't","needn't","shouldn't","can't"], answer:1, explain:"needn't have done 表示本不必做却做了；mustn't 表禁止，不用于此结构。"},
+  {q:"Hardly ______ the station when the train left.", options:["I had reached","had I reached","I reached","did I reach"], answer:1, explain:"hardly 置于句首时用部分倒装，且与 when 搭配时前句用过去完成时：had I reached。"}
 ],
 "历史": [
-  {q:"中国历史上第一个统一的中央集权王朝是？", options:["夏朝","秦朝","汉朝","周朝"], answer:1, explain:"公元前221年秦始皇统一六国建立秦朝。"},
-  {q:"秦始皇统一六国是在？", options:["公元前221年","公元221年","公元前202年","公元618年"], answer:0, explain:"公元前221年秦统一。"},
-  {q:"\"贞观之治\"指的是哪位皇帝？", options:["唐高祖","唐太宗","唐玄宗","武则天"], answer:1, explain:"唐太宗李世民年号贞观。"},
-  {q:"改进造纸术的是？", options:["张衡","蔡伦","毕昇","华佗"], answer:1, explain:"东汉蔡伦改进造纸术。"},
-  {q:"鸦片战争爆发于哪一年？", options:["1840年","1894年","1911年","1919年"], answer:0, explain:"1840年鸦片战争爆发。"},
-  {q:"唐朝的开国皇帝是？", options:["李世民","李渊","李隆基","李治"], answer:1, explain:"唐高祖李渊建立唐朝。"},
-  {q:"\"丝绸之路\"开辟于哪个朝代？", options:["秦朝","西汉","东汉","唐朝"], answer:1, explain:"西汉张骞出使西域开辟丝绸之路。"},
-  {q:"辛亥革命爆发于哪一年？", options:["1898年","1911年","1919年","1921年"], answer:1, explain:"1911年辛亥革命。"},
-  {q:"活字印刷术的发明者是？", options:["蔡伦","毕昇","沈括","郭守敬"], answer:1, explain:"北宋毕昇发明活字印刷。"},
-  {q:"我国历史上唯一的女皇帝是？", options:["吕后","武则天","慈禧","孝庄"], answer:1, explain:"武则天建立武周。"},
-  {q:"\"桃园三结义\"不包括？", options:["刘备","关羽","张飞","曹操"], answer:3, explain:"刘关张桃园结义，曹操不在其中。"},
-  {q:"元朝的建立者是？", options:["成吉思汗","忽必烈","朱元璋","努尔哈赤"], answer:1, explain:"忽必烈建立元朝。"},
-  {q:"五四运动爆发于哪一年？", options:["1911年","1919年","1921年","1949年"], answer:1, explain:"1919年五四运动。"},
-  {q:"明朝的开国皇帝是？", options:["朱元璋","朱棣","朱厚照","朱由检"], answer:0, explain:"明太祖朱元璋建立明朝。"},
-  {q:"指南针开始用于航海是在？", options:["唐朝","北宋","南宋","元朝"], answer:1, explain:"北宋指南针用于航海。"},
-  {q:"中华人民共和国成立于哪一年？", options:["1945年","1949年","1950年","1978年"], answer:1, explain:"1949年10月1日建国。"}
+  {q:"秦朝为加强对地方的控制，在全国推行的制度是？", options:["分封制","郡县制","行省制","三省六部制"], answer:1, explain:"秦废分封、行郡县，郡县长官由中央任免，是中央集权的重要标志。"},
+  {q:"隋唐创立科举制的最主要影响是？", options:["打破了门第限制，扩大了统治基础","彻底消除了贫富差距","使地方割据势力消失","确立了君主立宪制"], answer:0, explain:"科举以考试成绩选官，使庶族地主得以参政，扩大统治基础。"},
+  {q:"北宋时期出现的“交子”，其历史地位是？", options:["世界上最早的纸币","世界上最早的硬币","我国最早的银票","最早的银行券"], answer:0, explain:"北宋四川的交子是世界上最早的纸币。"},
+  {q:"废除丞相制度、由皇帝直接统领六部的皇帝是？", options:["唐太宗","宋太祖","明太祖","清雍正帝"], answer:2, explain:"明太祖朱元璋废除丞相；清雍正设军机处，使君主专制达到顶峰。"},
+  {q:"《南京条约》中被割让给英国的是？", options:["香港岛","九龙","台湾岛","澳门"], answer:0, explain:"1842年《南京条约》割香港岛；九龙司地方一区是1860年《北京条约》割让。"},
+  {q:"洋务派提出的口号是？", options:["自强、求富","民主、科学","扶清灭洋","师夷长技以制夷"], answer:0, explain:"洋务运动前期以自强为口号办军事工业，后期以求富为口号办民用工业。"},
+  {q:"我国第一部社会主义类型的宪法颁布于哪一年？", options:["1949年","1954年","1956年","1978年"], answer:1, explain:"1954年第一届全国人民代表大会通过《中华人民共和国宪法》。"},
+  {q:"十一届三中全会作出的重大决策是？", options:["把工作重心转移到经济建设上来，实行改革开放","开展人民公社化运动","进行三大改造","提出一国两制构想"], answer:0, explain:"1978年底十一届三中全会实现了工作重心的转移，是改革开放的起点。"},
+  {q:"英国资产阶级革命开始的标志是？", options:["1640年新议会召开","处死查理一世","光荣革命","《权利法案》颁布"], answer:0, explain:"1640年国王为筹集军费召开议会，议会与国王冲突激化，革命开始。"},
+  {q:"第一次工业革命中具有决定性意义的发明是？", options:["珍妮纺纱机","瓦特改良蒸汽机","火车机车","汽船"], answer:1, explain:"改良蒸汽机使人类进入蒸汽时代，为机器提供了不受自然条件限制的动力。"},
+  {q:"第二次世界大战后形成的国际关系格局是？", options:["凡尔赛—华盛顿体系","美苏两极格局","多极化格局","单极世界"], answer:1, explain:"战后以雅尔塔体系为基础，形成美苏对峙的两极格局，1991年苏联解体后结束。"},
+  {q:"商鞅变法中，直接加强中央对地方控制的措施是？", options:["奖励耕织","推行县制","统一度量衡","奖励军功"], answer:1, explain:"推行县制由国君直接任免县令，加强了中央对地方的控制。"}
 ],
 "地理": [
-  {q:"我国的首都是？", options:["上海","北京","广州","南京"], answer:1, explain:"北京是中华人民共和国首都。"},
-  {q:"我国最长的河流是？", options:["黄河","长江","珠江","黑龙江"], answer:1, explain:"长江全长约6300千米。"},
-  {q:"世界最高峰是？", options:["珠穆朗玛峰","乔戈里峰","泰山","华山"], answer:0, explain:"珠穆朗玛峰海拔8848.86米。"},
-  {q:"河北省的省会是？", options:["保定","石家庄","唐山","邯郸"], answer:1, explain:"河北省会为石家庄。"},
-  {q:"我国面积最大的省级行政区是？", options:["新疆","西藏","内蒙古","青海"], answer:0, explain:"新疆约166万平方千米。"},
-  {q:"地球自转一周约为？", options:["12小时","24小时","一个月","一年"], answer:1, explain:"自转周期约24小时。"},
-  {q:"被称为\"母亲河\"的是？", options:["长江","黄河","淮河","珠江"], answer:1, explain:"黄河孕育了中华文明。"},
-  {q:"下列哪个是我国直辖市？", options:["重庆","广州","杭州","成都"], answer:0, explain:"我国有京沪津渝四个直辖市。"},
-  {q:"世界面积最大的大洋是？", options:["大西洋","太平洋","印度洋","北冰洋"], answer:1, explain:"太平洋面积最大。"},
-  {q:"我国位于哪个半球？", options:["东半球、北半球","西半球、南半球","东半球、南半球","西半球、北半球"], answer:0, explain:"我国位于东半球、北半球。"},
-  {q:"泰山位于哪个省？", options:["山东","山西","河南","河北"], answer:0, explain:"泰山在山东泰安。"},
-  {q:"我国东部地区主要气候类型是？", options:["季风气候","沙漠气候","雨林气候","地中海气候"], answer:0, explain:"东部为典型季风气候。"},
-  {q:"长江和黄河都发源于？", options:["西藏","青海","四川","甘肃"], answer:1, explain:"两河均发源于青海。"},
-  {q:"世界面积最大的国家是？", options:["中国","俄罗斯","加拿大","美国"], answer:1, explain:"俄罗斯约1700万平方千米。"},
-  {q:"我国最大的岛屿是？", options:["海南岛","台湾岛","崇明岛","舟山岛"], answer:1, explain:"台湾岛约3.6万平方千米。"},
-  {q:"石家庄位于哪个地形区？", options:["华北平原","东北平原","黄土高原","长江中下游平原"], answer:0, explain:"石家庄地处华北平原。"}
+  {q:"我国地势的总特征是？", options:["西高东低，呈三级阶梯","东高西低，呈三级阶梯","南高北低","四周高中间低"], answer:0, explain:"我国地势西高东低，自西向东分为三级阶梯，利于海洋水汽深入。"},
+  {q:"长江中下游平原的主要粮食作物是？", options:["小麦","水稻","玉米","青稞"], answer:1, explain:"该区属亚热带季风气候，水热充足，以水稻种植为主。"},
+  {q:"我国东部季风气候显著，最主要的原因是？", options:["海陆热力性质差异","地形起伏大","纬度位置低","洋流影响"], answer:0, explain:"我国位于世界最大的大陆与最大的大洋之间，海陆热力性质差异显著。"},
+  {q:"当北京时间为12:00时，东九区的东京时间是？", options:["11:00","12:00","13:00","14:00"], answer:2, explain:"东京在东九区，比东八区早1小时，为13:00。"},
+  {q:"地球上昼夜交替现象产生的原因是？", options:["地球自转","地球公转","黄赤交角","地球是不透明球体"], answer:0, explain:"地球自转使昼夜半球不断更替；不透明球体与太阳照射只造成昼夜现象。"},
+  {q:"我国西北地区最主要的自然特征是？", options:["干旱","高寒","湿热","多雨"], answer:0, explain:"深居内陆、距海遥远，降水稀少，干旱是最突出特征。"},
+  {q:"珠穆朗玛峰位于哪两个国家的交界处？", options:["中国与印度","中国与尼泊尔","中国与不丹","印度与尼泊尔"], answer:1, explain:"珠峰位于中国与尼泊尔边界，北坡在我国西藏。"},
+  {q:"世界上跨经度最广的大洲是？", options:["亚洲","南极洲","北美洲","非洲"], answer:1, explain:"南极洲所有经线在此汇聚，跨经度360度，为最广。"},
+  {q:"等高线地形图上，等高线越密集说明？", options:["坡度越缓","坡度越陡","海拔越低","为盆地地形"], answer:1, explain:"等高线密集表示单位水平距离的高差大，坡度陡。"},
+  {q:"我国水资源的空间分布特点是？", options:["南多北少，东多西少","北多南少，西多东少","南北均衡","西部最丰富"], answer:0, explain:"受降水影响，水资源南多北少、东多西少，故有南水北调。"},
+  {q:"河北省大部分地区属于哪一温度带？", options:["中温带","暖温带","亚热带","寒温带"], answer:1, explain:"河北位于长城以南，属暖温带，作物可两年三熟或一年两熟。"},
+  {q:"下列城市中，年降水量最少的是？", options:["广州","上海","武汉","乌鲁木齐"], answer:3, explain:"乌鲁木齐深居内陆，属温带大陆性气候，年降水量最少。"}
 ],
 "政治": [
-  {q:"我国的根本制度是？", options:["人民代表大会制度","社会主义制度","民族区域自治","多党合作"], answer:1, explain:"宪法规定我国根本制度是社会主义制度。"},
-  {q:"我国的国家性质是？", options:["人民民主专政","资产阶级专政","多党联合执政","联邦制"], answer:0, explain:"我国是人民民主专政的社会主义国家。"},
-  {q:"哲学的基本问题是？", options:["思维与存在的关系问题","物质与运动","实践与认识","辩证与形而上学"], answer:0, explain:"哲学基本问题是思维和存在的关系问题。"},
-  {q:"我国的根本政治制度是？", options:["人民代表大会制度","政治协商制度","民族区域自治","基层群众自治"], answer:0, explain:"人大制度是根本政治制度。"},
-  {q:"商品的两个基本属性是？", options:["使用价值和价值","交换和流通","生产和消费","价值和价格"], answer:0, explain:"商品是使用价值和价值的统一体。"},
-  {q:"货币的基本职能是？", options:["价值尺度和流通手段","贮藏手段","支付手段","世界货币"], answer:0, explain:"价值尺度和流通手段是基本职能。"},
-  {q:"唯物辩证法的实质和核心是？", options:["对立统一规律","质量互变","否定之否定","联系发展"], answer:0, explain:"对立统一规律是唯物辩证法的实质核心。"},
-  {q:"我国基本经济制度是？", options:["公有制为主体、多种所有制共同发展","私有制为主体","单一公有制","外资为主体"], answer:0, explain:"这是我国基本经济制度。"},
-  {q:"检验真理的唯一标准是？", options:["实践","权威","经典","多数意见"], answer:0, explain:"实践是检验真理的唯一标准。"},
-  {q:"中华人民共和国的一切权力属于？", options:["公民","人民","国家主席","国务院"], answer:1, explain:"国家一切权力属于人民。"},
-  {q:"物质的唯一特性是？", options:["运动","客观实在性","可知性","永恒性"], answer:1, explain:"客观实在性是物质的唯一特性。"},
-  {q:"我国处理民族关系的基本原则不包括？", options:["民族平等","民族团结","各民族共同繁荣","民族独立"], answer:3, explain:"三原则为平等、团结、共同繁荣。"},
-  {q:"市场经济中\"看不见的手\"指？", options:["政府调控","市场机制","计划调节","法律监管"], answer:1, explain:"市场机制像看不见的手调节经济。"},
-  {q:"量变和质变的关系是？", options:["量变是质变的必要准备","质变是量变的必然结果","两者互不相干","量变等于质变"], answer:0, explain:"量变是必要准备，质变是必然结果；最佳选A。"},
-  {q:"我国最高国家权力机关是？", options:["国务院","全国人民代表大会","最高人民法院","国家主席"], answer:1, explain:"全国人大是最高国家权力机关。"},
-  {q:"价值规律的表现形式是？", options:["价格围绕价值上下波动","价格等于价值","价格始终高于价值","价格始终低于价值"], answer:0, explain:"价格受供求影响围绕价值波动。"}
+  {q:"商品的价值量由什么决定？", options:["个别劳动时间","社会必要劳动时间","供求关系","商品的使用价值"], answer:1, explain:"价值量由社会必要劳动时间决定，个别劳动时间只影响个别企业的盈亏。"},
+  {q:"某企业提高劳动生产率后，同一时间内创造的价值总量会？", options:["不变","增加","减少","无法确定"], answer:1, explain:"单位商品价值量由社会必要劳动时间决定，不因个别企业变化；产量增加，价值总量随之增加。"},
+  {q:"人民币对美元汇率由1美元=7.0元变为1美元=6.5元，说明？", options:["人民币升值，美元贬值","人民币贬值，美元升值","二者都升值","二者都贬值"], answer:0, explain:"兑换1美元所需人民币减少，说明人民币升值、美元贬值，利于进口不利于出口。"},
+  {q:"“城门失火，殃及池鱼”体现的哲学道理是？", options:["事物是普遍联系的","事物是变化发展的","矛盾具有特殊性","意识具有能动性"], answer:0, explain:"城门与池鱼通过水流相互影响，说明事物之间存在普遍联系。"},
+  {q:"“揠苗助长”的寓言主要违背了？", options:["规律的客观性","联系的多样性","认识的反复性","矛盾的普遍性"], answer:0, explain:"禾苗生长有其客观规律，拔苗违背规律必然失败。"},
+  {q:"我国的政党制度是？", options:["中国共产党领导的多党合作和政治协商制度","多党轮流执政制度","一党制","两党制"], answer:0, explain:"这是我国的一项基本政治制度，也是中国特色社会主义政党制度。"},
+  {q:"下列属于公民参与民主决策方式的是？", options:["社会听证制度","信访举报制度","人民代表大会制度","基层群众自治制度"], answer:0, explain:"社情民意反映、专家咨询、社会公示、社会听证都属于民主决策方式。"},
+  {q:"我国外交政策的基本立场是？", options:["独立自主","和平共处五项原则","维护世界和平","对外开放"], answer:0, explain:"独立自主是基本立场，维护世界和平、促进共同发展是宗旨。"},
+  {q:"“纸上得来终觉浅，绝知此事要躬行”蕴含的哲理是？", options:["实践是认识的来源","认识是实践的目的","真理是主观的","认识具有直接现实性"], answer:0, explain:"诗句强调亲身实践才能获得真知，说明实践是认识的来源。"},
+  {q:"文化对人的影响具有的特点是？", options:["潜移默化、深远持久","强制性和突发性","偶然性和暂时性","直接现实性"], answer:0, explain:"文化影响一般不是有形的、强制的，而是潜移默化、深远持久的。"},
+  {q:"矛盾的特殊性原理要求我们？", options:["具体问题具体分析","坚持一分为二","抓住主要矛盾","用发展的观点看问题"], answer:0, explain:"矛盾各有其特点，必须具体分析，这是正确解决矛盾的关键。"},
+  {q:"我国最高国家权力机关是？", options:["国务院","全国人民代表大会","最高人民法院","国家主席"], answer:1, explain:"全国人大是最高国家权力机关，行使立法权、决定权、任免权、监督权。"}
 ],
 "物理": [
-  {q:"力的国际单位是？", options:["千克","牛顿","帕斯卡","焦耳"], answer:1, explain:"力的单位牛顿(N)。"},
-  {q:"下列属于省力杠杆的是？", options:["镊子","天平","开瓶器","钓鱼竿"], answer:2, explain:"开瓶器动力臂大于阻力臂。"},
-  {q:"光在真空中的传播速度约为？", options:["3×10⁸ m/s","3×10⁶ m/s","3×10⁴ m/s","340 m/s"], answer:0, explain:"光速约3×10⁸ m/s。"},
-  {q:"物体所受重力方向总是？", options:["垂直向上","竖直向下","水平","垂直向下"], answer:1, explain:"重力竖直向下。"},
-  {q:"我国家庭电路电压是？", options:["110V","220V","380V","36V"], answer:1, explain:"市电220V。"},
-  {q:"下列属于惯性现象的是？", options:["跳远助跑","苹果落地","电灯发光","镜子成像"], answer:0, explain:"助跑利用惯性跳得更远。"},
-  {q:"电流的单位是？", options:["伏特","安培","欧姆","瓦特"], answer:1, explain:"电流单位安培(A)。"},
-  {q:"声音不能在下列哪种环境传播？", options:["空气","水","钢铁","真空"], answer:3, explain:"真空不能传声。"},
-  {q:"下列属于光的反射的是？", options:["水中倒影","小孔成像","海市蜃楼","日食"], answer:0, explain:"倒影是光的反射。"},
-  {q:"1千瓦时等于？", options:["3.6×10⁶ J","3.6×10³ J","1000 J","3600 J"], answer:0, explain:"1度=1kW·h=3.6×10⁶J。"},
-  {q:"滑动摩擦力大小与哪个因素无关？", options:["压力","接触面粗糙程度","接触面积","材料"], answer:2, explain:"滑动摩擦与接触面积无关。"},
-  {q:"下列属于导体的是？", options:["橡胶","玻璃","铜","塑料"], answer:2, explain:"铜是金属导体。"},
-  {q:"物体5秒内通过20米，速度是？", options:["4 m/s","5 m/s","10 m/s","20 m/s"], answer:0, explain:"v=s/t=20/5=4m/s。"},
-  {q:"凸透镜对光线有什么作用？", options:["会聚","发散","不改变","反射"], answer:0, explain:"凸透镜会聚光线。"},
-  {q:"力的三要素不包括？", options:["大小","方向","作用点","施力物体"], answer:3, explain:"三要素为大小、方向、作用点。"},
-  {q:"电能转化为机械能的是？", options:["电灯发光","电动机转动","电炉发热","太阳能电池"], answer:1, explain:"电动机将电能转为机械能。"}
+  {q:"质量2kg的物体在光滑水平面上受10N水平拉力，加速度是？", options:["2 m/s²","5 m/s²","10 m/s²","20 m/s²"], answer:1, explain:"由 F=ma 得 a=10/2=5 m/s²。"},
+  {q:"阻值10Ω的电阻两端加5V电压，通过它的电流是？", options:["0.2 A","0.5 A","2 A","50 A"], answer:1, explain:"I=U/R=5/10=0.5 A。"},
+  {q:"将重20N的物体匀速提高2m，克服重力做功为？", options:["10 J","20 J","40 J","80 J"], answer:2, explain:"W=Gh=20×2=40 J。"},
+  {q:"密度为0.5×10³ kg/m³、体积为2×10⁻³ m³ 的物体，质量是？", options:["0.5 kg","1 kg","2 kg","4 kg"], answer:1, explain:"m=ρV=500×0.002=1 kg。"},
+  {q:"标有“220V 1000W”的电热水器正常工作0.5h，消耗的电能是？", options:["0.5 kW·h","1 kW·h","2 kW·h","5 kW·h"], answer:0, explain:"W=Pt=1kW×0.5h=0.5 kW·h，即0.5度。"},
+  {q:"物体做匀速直线运动时，它所受的合力？", options:["为零","方向与运动方向相同","方向与运动方向相反","不断增大"], answer:0, explain:"匀速直线运动是平衡状态，合力为零。"},
+  {q:"焦距为10cm的凸透镜，物体放在距透镜30cm处，所成的像是？", options:["倒立缩小的实像","倒立放大的实像","正立放大的虚像","正立等大的虚像"], answer:0, explain:"u=30cm>2f=20cm，成倒立、缩小的实像，照相机即此原理。"},
+  {q:"声音在空气中传播速度约340m/s，2s内传播的距离是？", options:["170 m","340 m","680 m","1360 m"], answer:2, explain:"s=vt=340×2=680 m。"},
+  {q:"R₁=4Ω与R₂=6Ω串联，总电阻是？", options:["2.4Ω","10Ω","4Ω","6Ω"], answer:1, explain:"串联总电阻等于各电阻之和：4+6=10Ω；2.4Ω是并联结果。"},
+  {q:"功率为500W的用电器工作10s，电流做功为？", options:["50 J","500 J","5000 J","50000 J"], answer:2, explain:"W=Pt=500×10=5000 J。"},
+  {q:"冰块漂浮在水面上，完全熔化后容器中的水面将？", options:["上升","下降","不变","先升后降"], answer:2, explain:"冰块漂浮时排开水的重力等于冰的重力，熔化后水的体积恰好等于原排开体积，水面不变。"},
+  {q:"汽车紧急刹车时，乘客身体会向前倾，这是因为？", options:["乘客受到向前的惯性力","乘客具有惯性","刹车使乘客失去惯性","乘客受到向后的作用力"], answer:1, explain:"惯性是物体的固有属性，不是力；车减速而人上身保持原速度，故前倾。"}
 ],
 "化学": [
-  {q:"水的化学式是？", options:["CO₂","H₂O","O₂","NaCl"], answer:1, explain:"水由H、O组成。"},
-  {q:"空气中含量最多的气体是？", options:["氧气","氮气","二氧化碳","稀有气体"], answer:1, explain:"氮气约占78%。"},
-  {q:"钠的元素符号正确写法是？", options:["na","Na","nA","NA"], answer:1, explain:"元素符号首字母大写次字母小写。"},
-  {q:"氧气的化学式是？", options:["O","O₂","O₃","HO"], answer:1, explain:"氧气为双原子分子O₂。"},
-  {q:"下列属于化学变化的是？", options:["冰融化","铁生锈","玻璃破碎","水蒸发"], answer:1, explain:"铁生锈产生新物质铁锈。"},
-  {q:"地壳中含量最多的元素是？", options:["硅","氧","铝","铁"], answer:1, explain:"氧占地壳约46.6%。"},
-  {q:"食盐的主要成分是？", options:["NaOH","NaCl","Na₂CO₃","NaHCO₃"], answer:1, explain:"食盐主要成分为NaCl。"},
-  {q:"二氧化碳能使澄清石灰水变？", options:["红色","浑浊","蓝色","无变化"], answer:1, explain:"生成碳酸钙沉淀。"},
-  {q:"下列属于酸的是？", options:["NaOH","HCl","NaCl","CaO"], answer:1, explain:"盐酸HCl是酸。"},
-  {q:"燃烧不需要的条件是？", options:["可燃物","氧气","温度达着火点","光照"], answer:3, explain:"燃烧三条件：可燃物、氧气、着火点。"},
-  {q:"铁在氧气中燃烧生成？", options:["FeO","Fe₂O₃","Fe₃O₄","Fe(OH)₃"], answer:2, explain:"铁丝燃烧生成四氧化三铁。"},
-  {q:"元素周期表的发现者是？", options:["门捷列夫","道尔顿","阿伏伽德罗","居里夫人"], answer:0, explain:"门捷列夫提出元素周期表。"},
-  {q:"下列气体能燃烧的是？", options:["氧气","二氧化碳","氢气","氮气"], answer:2, explain:"氢气可燃。"},
-  {q:"氢氧化钠俗称？", options:["纯碱","烧碱","小苏打","石灰石"], answer:1, explain:"NaOH俗称烧碱、火碱。"},
-  {q:"溶液pH=7时呈？", options:["酸性","中性","碱性","无法判断"], answer:1, explain:"pH=7为中性。"},
-  {q:"下列属于纯净物的是？", options:["空气","海水","氧气","水泥砂浆"], answer:2, explain:"氧气只含一种物质。"}
+  {q:"1 mol H₂O 的质量是？", options:["16 g","18 g","20 g","22 g"], answer:1, explain:"M(H₂O)=2×1+16=18 g/mol，故质量为18 g。"},
+  {q:"标准状况下，22.4 L O₂ 的物质的量是？", options:["0.5 mol","1 mol","2 mol","22.4 mol"], answer:1, explain:"标准状况下气体摩尔体积为22.4 L/mol，n=22.4/22.4=1 mol。"},
+  {q:"下列反应属于氧化还原反应的是？", options:["NaOH+HCl=NaCl+H₂O","CaCO₃ 高温分解为 CaO 和 CO₂","2H₂+O₂ 点燃生成 H₂O","AgNO₃+NaCl=AgCl↓+NaNO₃"], answer:2, explain:"只有氢、氧元素化合价发生变化（H由0到+1，O由0到-2），属于氧化还原反应，其余均无化合价变化。"},
+  {q:"0.1 mol/L NaCl 溶液中，c(Na⁺) 为？", options:["0.05 mol/L","0.1 mol/L","0.2 mol/L","1 mol/L"], answer:1, explain:"NaCl 完全电离，1 mol NaCl 产生 1 mol Na⁺，故浓度相同。"},
+  {q:"下列物质属于电解质的是？", options:["铜","蔗糖","氯化钠","酒精"], answer:2, explain:"电解质是水溶液或熔融状态下能导电的化合物；铜是单质，蔗糖、酒精是非电解质。"},
+  {q:"将 pH=3 的盐酸稀释100倍，所得溶液的 pH 约为？", options:["1","3","5","7"], answer:2, explain:"强酸每稀释10倍 pH 增大1，稀释100倍 pH 约增大2，为5。"},
+  {q:"把铁片放入硫酸铜溶液中，可观察到的现象是？", options:["铁片表面析出红色固体，溶液由蓝色变浅绿色","产生大量气泡","溶液变红","无明显变化"], answer:0, explain:"Fe+CuSO₄=FeSO₄+Cu，铜析出呈红色，Cu²⁺减少使蓝色变浅，Fe²⁺使溶液呈浅绿色。"},
+  {q:"下列气体可用向上排空气法收集的是？", options:["H₂","CO₂","CH₄","NH₃"], answer:1, explain:"CO₂密度大于空气且溶于水，用向上排空气法；H₂、CH₄、NH₃密度小于空气，用向下排空气法。"},
+  {q:"2KClO₃ 在 MnO₂ 催化下受热分解，若生成 3 mol O₂，需要 KClO₃ 多少摩尔？", options:["1 mol","2 mol","3 mol","6 mol"], answer:1, explain:"由方程式 2KClO₃→2KCl+3O₂ 可知，生成3 mol O₂ 需2 mol KClO₃。"},
+  {q:"密度1.84 g/cm³、质量分数98%的浓硫酸，其物质的量浓度约为？", options:["9.2 mol/L","18.4 mol/L","36.8 mol/L","98 mol/L"], answer:1, explain:"c=1000ρw/M=1000×1.84×0.98÷98=18.4 mol/L。"},
+  {q:"下列各组离子在水中能大量共存的是？", options:["H⁺、OH⁻、Na⁺","Ba²⁺、SO₄²⁻、Cl⁻","Ag⁺、Cl⁻、NO₃⁻","Na⁺、K⁺、Cl⁻、NO₃⁻"], answer:3, explain:"前三组分别生成H₂O、BaSO₄沉淀、AgCl沉淀，不能大量共存；D组离子之间不反应。"},
+  {q:"鉴别 NaCl 溶液和 Na₂CO₃ 溶液，最简便的试剂是？", options:["稀盐酸","蒸馏水","无色酚酞试液","硫酸钠溶液"], answer:0, explain:"滴加稀盐酸，Na₂CO₃ 产生气泡而 NaCl 无现象；酚酞虽可区分但现象不如气泡明显可靠。"}
 ],
 "生物": [
-  {q:"生物体结构和功能的基本单位是？", options:["细胞","组织","器官","系统"], answer:0, explain:"细胞是生物体基本单位。"},
-  {q:"植物光合作用的主要场所是？", options:["线粒体","叶绿体","细胞核","液泡"], answer:1, explain:"叶绿体是光合作用场所。"},
-  {q:"人体最大的消化腺是？", options:["唾液腺","肝脏","胃腺","胰腺"], answer:1, explain:"肝脏是最大消化腺。"},
-  {q:"遗传物质DNA主要存在于？", options:["细胞膜","细胞核","细胞质","细胞壁"], answer:1, explain:"DNA主要在细胞核中。"},
-  {q:"人体呼吸系统的主要器官是？", options:["气管","肺","鼻腔","支气管"], answer:1, explain:"肺是气体交换场所。"},
-  {q:"下列属于生态系统生产者的是？", options:["草","兔","蘑菇","细菌"], answer:0, explain:"绿色植物是生产者。"},
-  {q:"生物体主要遗传物质是？", options:["蛋白质","DNA","糖类","脂肪"], answer:1, explain:"DNA是主要遗传物质。"},
-  {q:"根吸收水分的主要部位是？", options:["根冠","成熟区","分生区","伸长区"], answer:1, explain:"成熟区有大量根毛。"},
-  {q:"动脉血的特点是？", options:["含氧丰富","含氧少","颜色暗红","含二氧化碳多"], answer:0, explain:"动脉血含氧丰富颜色鲜红。"},
-  {q:"下列属于传染病的是？", options:["近视","流感","高血压","糖尿病"], answer:1, explain:"流感由病毒引起可传播。"},
-  {q:"细胞呼吸作用的主要场所是？", options:["叶绿体","线粒体","细胞核","液泡"], answer:1, explain:"线粒体是动力车间。"},
-  {q:"光合作用制造的有机物主要是？", options:["淀粉","蛋白质","脂肪","维生素"], answer:0, explain:"光合作用主要制造淀粉。"},
-  {q:"神经系统结构功能基本单位是？", options:["神经元","神经纤维","神经末梢","神经中枢"], answer:0, explain:"神经元即神经细胞。"},
-  {q:"下列属于相对性状的是？", options:["人的双眼皮和单眼皮","人的黑发和卷发","兔的白毛和狗的黑毛","豌豆高茎和圆粒"], answer:0, explain:"同种生物同一性状不同表现为相对性状。"},
-  {q:"地球上最大的生态系统是？", options:["海洋生态系统","生物圈","森林生态系统","草原生态系统"], answer:1, explain:"生物圈是最大生态系统。"},
-  {q:"种子萌发不需要的外界条件是？", options:["适宜温度","一定水分","充足空气","强烈阳光"], answer:3, explain:"种子萌发不需阳光。"}
+  {q:"一个DNA分子连续复制3次，得到的DNA分子数是？", options:["3个","6个","8个","16个"], answer:2, explain:"复制n次得到2ⁿ个DNA，2³=8。"},
+  {q:"基因型为 AaBb 的个体自交（两对基因自由组合），子代中双隐性个体占？", options:["1/4","1/8","1/16","1/32"], answer:2, explain:"每对基因隐性纯合概率1/4，两对独立，1/4×1/4=1/16。"},
+  {q:"光合作用光反应阶段为暗反应提供的物质是？", options:["O₂ 和 H₂O","[H] 和 ATP","CO₂ 和 H₂O","C₃ 和 C₅"], answer:1, explain:"光反应产生[H]和ATP，用于暗反应中C₃的还原。"},
+  {q:"人体细胞有丝分裂后期，细胞中的染色体数是？", options:["23条","46条","92条","46对"], answer:2, explain:"人体体细胞46条，后期着丝点分裂，姐妹染色单体分开成为染色体，数目加倍为92条。"},
+  {q:"女性色盲基因携带者（XᴮXᵇ）与正常男性（XᴮY）结婚，所生儿子患色盲的概率是？", options:["0","1/4","1/2","1"], answer:2, explain:"儿子从母亲获得X染色体，Xᵇ与Xᴮ各占1/2，故儿子患病概率1/2。"},
+  {q:"关于酶的叙述，正确的是？", options:["酶都是蛋白质","绝大多数酶是蛋白质，少数是RNA","酶在反应中被消耗","酶只能在细胞内起作用"], answer:1, explain:"酶绝大多数是蛋白质，少数是RNA；反应前后性质和数量不变，可在细胞外起作用。"},
+  {q:"人体内环境主要包括？", options:["血浆、组织液、淋巴","细胞内液和细胞外液","血液、消化液、尿液","血浆、尿液、汗液"], answer:0, explain:"内环境即细胞外液，主要由血浆、组织液和淋巴组成。"},
+  {q:"生态系统中能量流动的特点是？", options:["循环流动、逐级递增","单向流动、逐级递减","双向流动、逐级递减","单向流动、逐级递增"], answer:1, explain:"能量沿食物链单向流动，每一营养级只有10%—20%传递到下一级。"},
+  {q:"有氧呼吸过程中，产生ATP最多的阶段是？", options:["第一阶段（葡萄糖分解为丙酮酸）","第二阶段（丙酮酸彻底分解）","第三阶段（[H]与O₂结合生成水）","三个阶段一样多"], answer:2, explain:"第三阶段释放能量最多，生成的ATP约占总量的绝大部分。"},
+  {q:"某种群中 AA 占30%、Aa 占60%、aa 占10%，则 A 的基因频率是？", options:["0.3","0.5","0.6","0.7"], answer:2, explain:"A频率=30%+60%÷2=60%，即0.6。"},
+  {q:"孟德尔的分离定律，其实质发生在？", options:["有丝分裂后期","减数第一次分裂后期","减数第二次分裂后期","受精作用时"], answer:1, explain:"等位基因随同源染色体分开而分离，发生在减数第一次分裂后期。"},
+  {q:"切除胰腺的狗，最可能出现的现象是？", options:["血糖升高、出现尿糖","血糖降低、昏迷","食欲明显增强","体温持续升高"], answer:0, explain:"胰腺中的胰岛分泌胰岛素，能降低血糖；切除后胰岛素缺乏，血糖升高并从尿中排出。"}
 ],
 "信息技术": [
-  {q:"计算机存储容量的基本单位是？", options:["位(bit)","字节(Byte)","千字节(KB)","兆字节(MB)"], answer:1, explain:"基本单位是字节Byte。"},
-  {q:"1KB等于多少字节？", options:["1000","1024","512","2048"], answer:1, explain:"1KB=1024B。"},
-  {q:"下列属于输入设备的是？", options:["显示器","键盘","打印机","音箱"], answer:1, explain:"键盘是输入设备。"},
-  {q:"Windows中复制文件的快捷键是？", options:["Ctrl+X","Ctrl+C","Ctrl+V","Ctrl+Z"], answer:1, explain:"Ctrl+C复制。"},
-  {q:"二进制数10转换为十进制是？", options:["1","2","10","01"], answer:1, explain:"二进制10=十进制2。"},
-  {q:"下列属于操作系统的是？", options:["Word","Windows","Excel","Photoshop"], answer:1, explain:"Windows是操作系统。"},
-  {q:"计算机病毒是指？", options:["一种细菌","一段程序","一台设备","一种芯片"], answer:1, explain:"病毒是人为编制的破坏程序。"},
-  {q:"局域网的英文缩写是？", options:["WAN","LAN","MAN","USB"], answer:1, explain:"LAN=Local Area Network。"},
-  {q:"正确的电子邮箱格式是？", options:["name@server.com","name.server.com","name#server.com","name server.com"], answer:0, explain:"邮箱格式为用户名@域名。"},
-  {q:"Word中保存文件的快捷键是？", options:["Ctrl+S","Ctrl+O","Ctrl+N","Ctrl+P"], answer:0, explain:"Ctrl+S保存。"},
-  {q:"WWW指的是？", options:["万维网","局域网","邮件","浏览器"], answer:0, explain:"WWW是万维网。"},
-  {q:"下列属于输出设备的是？", options:["鼠标","键盘","打印机","扫描仪"], answer:2, explain:"打印机输出纸张。"},
-  {q:"计算机硬件系统的核心是？", options:["内存","CPU","硬盘","显示器"], answer:1, explain:"CPU是中央处理器核心。"},
-  {q:"正确的IP地址格式是？", options:["192.168.1.1","192,168,1,1","192-168-1-1","192/168/1/1"], answer:0, explain:"IP用点分十进制。"},
-  {q:"Excel中求和函数是？", options:["SUM","AVERAGE","MAX","MIN"], answer:0, explain:"SUM求和。"},
-  {q:"符合信息安全规范的行为是？", options:["设置复杂密码并定期更换","随意点击陌生链接","密码写在便签上贴屏幕","公共WiFi登录网银"], answer:0, explain:"应定期更换强密码。"}
+  {q:"二进制数 1011 转换为十进制是？", options:["9","11","13","15"], answer:1, explain:"1×8+0×4+1×2+1×1=11。"},
+  {q:"十进制数 45 转换为二进制是？", options:["101011","101101","110101","111001"], answer:1, explain:"45=32+8+4+1=101101₂。"},
+  {q:"十六进制数 2F 转换为十进制是？", options:["31","45","47","215"], answer:2, explain:"2×16+15=47。"},
+  {q:"在GB2312编码中，一个汉字通常占用多少字节？", options:["1字节","2字节","3字节","4字节"], answer:1, explain:"GB2312用两个字节表示一个汉字，一个ASCII字符占1字节。"},
+  {q:"2GB 的存储容量等于？", options:["2×1000MB","2×1024MB","2048KB","2000MB"], answer:1, explain:"1GB=1024MB，故2GB=2×1024MB。"},
+  {q:"在 Python 中，表达式 3+4*2 的值是？", options:["14","11","9","24"], answer:1, explain:"乘号优先级高于加号，先算4*2=8，再加3得11。"},
+  {q:"Python 中 len(\"hello\") 的值是？", options:["4","5","6","报错"], answer:1, explain:"len() 返回字符串长度，hello 共5个字符。"},
+  {q:"算法的三种基本结构是？", options:["顺序、选择、循环","输入、处理、输出","变量、常量、函数","判断、赋值、调用"], answer:0, explain:"任何算法都可由顺序、选择（分支）、循环三种基本结构组合而成。"},
+  {q:"在程序设计中，用于判断两个值是否相等的关系运算符是？", options:["=","==","%","+="], answer:1, explain:"= 是赋值，== 是判断相等；% 是取余，+= 是复合赋值。"},
+  {q:"IP地址 192.168.1.1 属于哪一类地址？", options:["A类","B类","C类","D类"], answer:2, explain:"首字节192在192—223之间，属C类地址，且192.168段为私有地址。"},
+  {q:"域名 www.abc.edu.cn 中，表示教育机构的是？", options:["www","abc","edu","cn"], answer:2, explain:"edu 表示教育机构，cn 表示中国，abc 是机构名，www 是主机名。"},
+  {q:"计算机中一个字节（Byte）由多少位（bit）组成？", options:["4位","8位","16位","32位"], answer:1, explain:"1 Byte=8 bit，是计算机存储的基本单位。"}
 ]
 };
 
@@ -2471,21 +2613,18 @@ function renderHistory(){
 /* ============================================================
  * 课堂飞行棋 —— 50格环形
  * ============================================================ */
-const CS_COLORS = ['#4F6BFF', '#38BDF8', '#F59E0B', '#22C55E', '#EF4444', '#A855F7'];
+const CS_COLORS = ['#4F6BFF', '#38BDF8', '#F59E0B', '#22C55E', '#EF4444', '#A855F7', '#EC4899', '#14B8A6'];
 const CS_TOTAL = 50;
-const CS_HOME = [0, 8, 16, 25, 33, 41]; // 6个起点均匀分布在环路上
+const CS_HOME = [0, 6, 12, 19, 25, 31, 38, 44]; // 8个起点均匀分布在环路上
 
-/* 格子类型分布（50格）：6个home + 14quiz + 11truth + 11dare + 3paper + 2jail + 1lucky + 2normal */
+/* 格子类型分布（50格）：8home + 17quiz + 9truth + 10dare + 2paper + 2jail + 1lucky + 1normal */
 const CS_CELL_TYPE = {
-  0:'home', 8:'home', 16:'home', 25:'home', 33:'home', 41:'home',
-  2:'quiz', 5:'quiz', 11:'quiz', 14:'quiz', 18:'quiz',
-  21:'quiz', 27:'quiz', 30:'quiz', 36:'quiz', 39:'quiz',
-  43:'quiz', 46:'quiz', 48:'quiz', 23:'quiz', 1:'quiz',
-  3:'truth', 7:'truth', 12:'truth', 19:'truth', 28:'truth', 32:'truth',
-  37:'truth', 44:'truth', 47:'truth', 9:'truth', 22:'truth',
-  4:'dare', 10:'dare', 13:'dare', 17:'dare', 20:'dare', 29:'dare',
-  34:'dare', 38:'dare', 42:'dare', 45:'dare', 6:'dare',
-  31:'paper', 35:'paper', 24:'paper',
+  0:'home', 6:'home', 12:'home', 19:'home', 25:'home', 31:'home', 38:'home', 44:'home',
+  1:'quiz', 4:'quiz', 8:'quiz', 11:'quiz', 14:'quiz', 16:'quiz', 18:'quiz', 21:'quiz',
+  23:'quiz', 27:'quiz', 30:'quiz', 33:'quiz', 36:'quiz', 39:'quiz', 43:'quiz', 46:'quiz', 48:'quiz',
+  2:'truth', 5:'truth', 9:'truth', 22:'truth', 28:'truth', 32:'truth', 37:'truth', 42:'truth', 47:'truth',
+  3:'dare', 7:'dare', 10:'dare', 13:'dare', 17:'dare', 20:'dare', 29:'dare', 34:'dare', 41:'dare', 45:'dare',
+  24:'paper', 35:'paper',
   40:'jail', 49:'jail',
   15:'lucky',
   26:'normal'
@@ -2513,6 +2652,7 @@ let csPlaying = false;
 let csMoving = false;
 let csCellCenters = [];
 let csPendingBuff = null; // {type:'nextPlus2'|'immuneJail'|'advance3'}
+let csUploadedNames = [];
 
 /* ---- 设置区：人数选择 ---- */
 $('csCountRow').addEventListener('click', e=>{
@@ -2527,7 +2667,7 @@ $('csCountRow').addEventListener('click', e=>{
 function csRenderNames(){
   const grid = $('csNameGrid');
   let html = '';
-  for(let i=0;i<6;i++){
+  for(let i=0;i<8;i++){
     const visible = i < csPlayerCount;
     html += '<div class="cs-name-item" style="'+(visible?'':'display:none')+'">' +
       '<span class="cs-color-dot" style="background:'+CS_COLORS[i]+'"></span>' +
@@ -2537,6 +2677,59 @@ function csRenderNames(){
   grid.innerHTML = html;
 }
 csRenderNames();
+
+/* ---- 名单导入 / 随机抽取（与"我是1还是0"一致） ---- */
+function csUpdateUploadInfo(){
+  const el = $('csUploadInfo');
+  if(!el) return;
+  if(csUploadedNames.length > 0){
+    el.innerHTML = '已导入 <strong>' + csUploadedNames.length + '</strong> 人名单';
+  } else {
+    el.textContent = '未导入名单，随机抽取需先导入TXT';
+  }
+}
+csUpdateUploadInfo();
+
+function csHandleFile(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const text = e.target.result;
+    const names = text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length > 0);
+    if(names.length === 0){
+      showToast('名单文件为空，请检查');
+      return;
+    }
+    csUploadedNames = names;
+    csUpdateUploadInfo();
+    showToast('成功导入 ' + names.length + ' 人名单');
+  };
+  reader.onerror = function(){
+    showToast('文件读取失败，请重试');
+  };
+  reader.readAsText(file, 'UTF-8');
+  event.target.value = '';
+}
+
+function csRandomNames(){
+  if(csUploadedNames.length === 0){
+    showToast('请先导入TXT名单文件');
+    return;
+  }
+  if(csUploadedNames.length < csPlayerCount){
+    showToast('名单仅 ' + csUploadedNames.length + ' 人，不足 ' + csPlayerCount + ' 人，请补充名单');
+    return;
+  }
+  const inputs = $('csNameGrid').querySelectorAll('input');
+  const pool = [...csUploadedNames];
+  inputs.forEach(inp=>{
+    if(pool.length === 0) return;
+    const idx = Math.floor(Math.random() * pool.length);
+    inp.value = pool.splice(idx, 1)[0].slice(0, 8);
+  });
+  showToast('已从名单随机抽取 ' + csPlayerCount + ' 位玩家');
+}
 
 /* ---- 渲染棋盘 ---- */
 function csRenderBoard(){
