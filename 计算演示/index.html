@@ -53,6 +53,7 @@ body::before{
 .btn.ghost{background:transparent;border-color:transparent;color:var(--text-3)}
 .btn.ghost:hover:not(:disabled){background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn b{font-family:var(--mono);font-weight:700;margin-left:2px}
 .btn svg{width:15px;height:15px;flex-shrink:0}
 
 /* ============ 静态 Hero ============ */
@@ -306,7 +307,9 @@ body.demo .wrap{padding:0;max-width:none;margin:0}
 /* 单卡片类按内容自然高度（避免拉伸留白），由 fitStage 统一缩放居中 */
 .stage-fit-inner .enc-card{flex:none;width:100%}
 .stage-fit-inner .write-result,.stage-fit-inner .result-box,.stage-fit-inner .console,.stage-fit-inner .code-block,
-.stage-fit-inner .mm-result,.stage-fit-inner .mm-formula,.stage-fit-inner .mm-conv{flex:none;display:flex;flex-direction:column;justify-content:center;width:100%}
+.stage-fit-inner .mm-result{flex:none;display:flex;flex-direction:column;justify-content:center;width:100%}
+/* 公式条 / 换算列表是连续文字流，不能用 flex 列布局（会把每个运算符拆成独立一行） */
+.stage-fit-inner .mm-formula,.stage-fit-inner .mm-conv{flex:none;display:block;width:100%}
 /* grid 容器保持原始grid布局，不被改成flex（IP/Excel/Python网格/字符编码网格/8位二进制） */
 .stage-fit-inner .enc-grid,.stage-fit-inner .ip-row,.stage-fit-inner .ip-info,
 .stage-fit-inner .xl-grid,.stage-fit-inner .py-type-grid,.stage-fit-inner .py-cat-grid,
@@ -424,20 +427,30 @@ body.demo .wrap{padding:0;max-width:none;margin:0}
 #stage .enc-grid{gap:5px !important;margin:2px 0 !important}
 #stage .enc-chip{font-size:15px !important;padding:4px 10px !important}
 #stage .enc-mini{font-size:13px !important;padding:5px 8px !important;line-height:1.4}
+/* 开始卡片（各模块「准备就绪」空状态） */
+.start-card{width:100%;max-width:1080px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:16px;padding:clamp(18px,2.6vw,30px) clamp(20px,3vw,36px);box-shadow:0 6px 24px rgba(15,23,42,.05);display:flex;flex-direction:column;gap:clamp(12px,1.8vw,20px)}
+.start-card .sc-top{display:flex;align-items:center;gap:12px}
+.start-card .sc-play{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none;font-weight:700}
+.start-card .sc-title{font-size:clamp(18px,2.4vw,25px);font-weight:800;color:var(--text)}
+.start-card .sc-method{font-size:clamp(15px,1.9vw,19px);color:var(--text-2);line-height:1.6}
+.start-card .sc-hint{font-size:clamp(14px,1.7vw,17px);color:var(--text-3);line-height:1.6}
+.start-card .sc-list{display:flex;flex-direction:column;gap:clamp(6px,1vw,10px);border-top:1px dashed var(--border);padding-top:clamp(10px,1.6vw,16px)}
+.start-card .sc-item{display:flex;gap:10px;align-items:flex-start;font-size:clamp(14px,1.7vw,17px);color:var(--text-2);line-height:1.55}
+.start-card .sc-n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft,#EEF3FF);color:#4F6BFF;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
 /* 音视频 media 紧凑化 */
-#stage .mm-step{padding:8px 14px !important;border-radius:12px !important}
-#stage .mm-step-hd{margin-bottom:2px !important;font-size:15px !important}
-#stage .mm-step-hd .mm-idx{width:22px !important;height:22px !important;font-size:13px !important}
-#stage .mm-note{font-size:13px !important;line-height:1.4;margin:2px 0 !important}
-#stage .mm-body{font-size:15px !important;line-height:1.5}
-#stage .mm-conv{gap:5px !important;margin:4px 0 !important}
-#stage .mm-conv div{padding:5px 10px !important;font-size:15px !important;line-height:1.4;border-radius:8px !important}
-#stage .mm-result{padding:6px 12px !important;font-size:18px !important;line-height:1.45;margin-top:5px !important;border-radius:10px !important}
-#stage .mm-formula{padding:5px 10px !important;font-size:13px !important;line-height:1.4;margin-top:4px !important}
-#stage .mm-chip{padding:5px 10px !important;font-size:14px !important}
-#stage .mm-chip .mm-chip-l{font-size:12px !important}
-#stage .mm-chips{gap:5px !important;margin:3px 0 !important}
-#stage .mm-num{font-size:19px !important}
+#stage .mm-step{padding:clamp(10px,1.6vw,18px) clamp(14px,2vw,22px) !important;border-radius:14px !important}
+#stage .mm-step-hd{margin-bottom:6px !important;font-size:19px !important}
+#stage .mm-step-hd .mm-idx{width:26px !important;height:26px !important;font-size:14px !important}
+#stage .mm-note{font-size:17px !important;line-height:1.5;margin:6px 0 !important}
+#stage .mm-body{font-size:20px !important;line-height:1.6}
+#stage .mm-conv{gap:6px !important;margin:4px 0 !important}
+#stage .mm-conv div{padding:10px 14px !important;font-size:19px !important;line-height:1.5;border-radius:10px !important}
+#stage .mm-result{padding:14px 18px !important;font-size:26px !important;line-height:1.5;margin-top:12px !important;border-radius:12px !important}
+#stage .mm-formula{padding:10px 14px !important;font-size:17px !important;line-height:1.55;margin-top:10px !important}
+#stage .mm-chip{padding:9px 14px !important;font-size:18px !important}
+#stage .mm-chip .mm-chip-l{font-size:14px !important}
+#stage .mm-chips{gap:8px !important;margin:8px 0 !important}
+#stage .mm-num{font-size:28px !important}
 /* Excel 紧凑化 */
 #stage .excel-stage .step-title{margin:1px 0 !important;padding:2px 8px !important;font-size:14px !important}
 #stage .excel-stage .xl-grid{gap:2px !important;margin-bottom:3px !important;font-size:14px !important}
@@ -924,7 +937,9 @@ body.demo .wrap{padding:0;max-width:none;margin:0}
 .annot b{color:#4F6BFF}
 .annot .up-arrow{color:#22C55E;font-weight:700}
 /* ===== 舞台纵向：主卡片居中不拉伸，避免行距被撑开 ===== */
-.stage-fit-inner .mm-step{flex:0 0 auto}
+.stage-fit-inner .mm-step{flex:0 0 auto;width:100%}
+.stage-fit-inner .mm-wrap{flex:1 1 auto;justify-content:center}
+.stage-fit-inner .mm-rail{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -1011,18 +1026,15 @@ body.demo .wrap{padding:0;max-width:none;margin:0}
         <div class="grp">
           <button class="btn" id="btnPrev" title="快捷键 ←">上一步</button>
           <button class="btn primary" id="btnStep" title="快捷键 →">下一步</button>
-          <button class="btn" id="btnAuto" data-primary-action title="快捷键 空格">播放</button>
-        </div>
-        <div class="speed" id="speedGrp">
-          <span>倍速</span>
-          <button data-ms="2400">0.6×</button><button data-ms="1500" class="active">1×</button><button data-ms="1000">1.5×</button><button data-ms="700">2×</button>
+          <button class="btn" id="btnPlay" title="快捷键 空格">播放</button>
+          <button class="btn" id="btnPause">暂停</button>
+          <button class="btn" id="btnSpeed" title="点击切换 0.6× / 1× / 1.5× / 2×">倍速 <b id="speedNow">1×</b></button>
         </div>
         <div class="spacer"></div>
         <div class="grp">
           <button class="btn" id="btnTheory">文字描述</button>
-          <button class="btn" id="btnCustom">自定义内容</button>
           <button class="btn ghost" id="btnReset">重置</button>
-          <button class="btn ghost" id="btnNew">换一题</button>
+          <button class="btn" id="btnCustom">自定义内容</button>
         </div>
       </div>
     </div>
@@ -1081,8 +1093,11 @@ const MOD = {};
 /* ---------- SECTION: 统一演示引擎 ---------- */
 /* 交互类模块：参数区常驻显示在舞台下方（栈/树/图/程序结构/Excel 有操作按钮） */
 const INTERACTIVE_MODS = { stack:1, tree:1, graph:1, pystruct:1, excel:1 };
+/* 倍速档位：点「倍速」按钮循环切换 */
+const SPEEDS = [0.6, 1, 1.5, 2];
+const SPEED_MS = { 0.6:2400, 1:1500, 1.5:1000, 2:700 };
 const Engine = {
-  key:null, i:-1, timer:null, ms:1500, error:null,
+  key:null, i:-1, timer:null, ms:1500, error:null, speedIdx:1,
 
   /* 载入模块：渲染外壳 → 生成步骤 → 复位播放状态 */
   load(key, keepSettings){
@@ -1141,10 +1156,10 @@ const Engine = {
       if(opsHost) opsHost.style.display = 'none';
     }
     const sb = $('.ctrlbar .stepbar');
-    if(sb) sb.style.display = INTERACTIVE_MODS[key] ? 'none' : '';
-    /* 交互模块：隐藏分步播放控件，只保留「文字描述 / 自定义内容 / 重置 / 换一题」 */
-    ['#btnPrev','#btnStep','#btnAuto','#speedGrp'].forEach(sel=>{
-      const el = $(sel); if(el) el.style.display = INTERACTIVE_MODS[key] ? 'none' : '';
+    if(sb) sb.style.display = '';
+    /* 分步按钮对所有模块一律保留（树/图/栈等同样有步骤，不能隐藏） */
+    ['#btnPrev','#btnStep','#btnPlay','#btnPause','#btnSpeed'].forEach(sel=>{
+      const el = $(sel); if(el) el.style.display = '';
     });
     if(m.afterSettings) m.afterSettings();
     if($('#stageDesc')) $('#stageDesc').textContent = m.stageDesc;
@@ -1194,12 +1209,6 @@ const Engine = {
     if(!list) return;
     const steps = (m && Array.isArray(m.steps)) ? m.steps : [];
     const cnt = $('#sideCount'); if(cnt) cnt.textContent = steps.length ? steps.length+' 步' : '';
-    if(INTERACTIVE_MODS[Engine.key]){
-      if(cnt) cnt.textContent = '自主操作';
-      list.innerHTML = `<div class="step-empty" style="padding:8px 6px;color:#64748B;font-size:11px;line-height:1.7">
-        本模块由使用者自主操作：在下方<b>操作区</b>输入内容并点击按钮，画面即时更新，操作记录显示在舞台上。</div>`;
-      return;
-    }
     if(!steps.length){ list.innerHTML = '<div class="step-empty" style="padding:10px 6px;color:#94A3B8;font-size:11px;line-height:1.6">暂无步骤，先调整参数</div>'; return; }
     list.innerHTML = steps.map((s,i)=>
       `<button class="step-item" data-i="${i}" title="${esc(Engine.stepLabel(s))}"><span class="si-n">${i+1}</span><span class="si-t">${esc(Engine.stepLabel(s))}</span></button>`
@@ -1228,12 +1237,15 @@ const Engine = {
   syncButtons(){
     const mk = MOD[Engine.key];
     const noSteps = Engine.error || !mk || !mk.steps || mk.steps.length===0;
-    const inter = !!INTERACTIVE_MODS[Engine.key];
-    $('#btnStep').disabled = inter || noSteps || Engine.atEnd();
-    $('#btnPrev').disabled = inter || noSteps || Engine.atStart();
-    $('#btnAuto').disabled = inter || noSteps;
-    $('#btnAuto').textContent = inter ? '自主操作' : (Engine.timer ? '暂停' : (Engine.atEnd() ? '重新播放' : '播放'));
-    $('#btnNew').disabled  = !MOD[Engine.key] || !MOD[Engine.key].canRegenerate;
+    const playing = !!Engine.timer;
+    $('#btnStep').disabled  = noSteps || Engine.atEnd();
+    $('#btnPrev').disabled  = noSteps || Engine.atStart();
+    /* 播放：到末尾时点一下从第一步重播，所以只要不是正在播就不禁用 */
+    $('#btnPlay').disabled  = noSteps || playing;
+    $('#btnPause').disabled = !playing;
+    $('#btnSpeed').disabled = noSteps;
+    const sp = $('#speedNow'); if(sp) sp.textContent = SPEEDS[Engine.speedIdx] + '×';
+    const nb = $('#btnNew'); if(nb) nb.disabled = !MOD[Engine.key] || !MOD[Engine.key].canRegenerate;
   },
 
   step(){
@@ -1289,8 +1301,6 @@ const Engine = {
     if(Engine.error) return;
     if(Engine.timer){ Engine.stop(); return; }
     if(Engine.atEnd()){ Engine.i = -1; Engine.renderAll(); }
-    $('#btnAuto').textContent = '暂停';
-    Engine.syncButtons();
     const tick = ()=>{
       if(Engine.i >= MOD[Engine.key].steps.length-1){ Engine.stop(); return; }
       Engine.step();
@@ -1298,10 +1308,10 @@ const Engine = {
       Engine.timer = setTimeout(tick, Engine.ms);
     };
     Engine.timer = setTimeout(tick, Engine.ms);
+    Engine.syncButtons();   /* 定时器已建好，此时才是“播放中” */
   },
   stop(){
     if(Engine.timer){ clearTimeout(Engine.timer); Engine.timer=null; }
-    const b=$('#btnAuto'); if(b) b.textContent = Engine.atEnd() ? '重新播放' : '播放';
     Engine.syncButtons();
   },
   reset(){
@@ -1368,11 +1378,34 @@ const Engine = {
     if(!secondPass) requestAnimationFrame(()=>Engine.fitStage(true));
   }
 };
-$('#btnAuto').onclick = () => Engine.auto();
+/* 统一的「准备就绪」开始卡片：标题 + 使用方法 + 操作指引，避免空舞台只剩一行灰字 */
+function startCard(opts){
+  opts = opts || {};
+  const color = opts.color || '#4F6BFF';
+  const soft  = opts.soft  || '#EEF3FF';
+  const list  = (opts.list || [
+    '在右侧「选项」里选择要演示的子页面',
+    '在参数区修改数据，画面会按新数据立即重算',
+    '点「下一步」逐步推导，或点「播放」自动演示'
+  ]).map((t,i)=>`<div class="sc-item"><span class="sc-n" style="background:${soft};color:${color}">${i+1}</span><span>${t}</span></div>`).join('');
+  return `<div class="start-card">
+    <div class="sc-top"><span class="sc-play" style="background:${soft};color:${color}">▶</span>
+      <span class="sc-title">${opts.title || '准备开始演示'}</span></div>
+    ${opts.method ? `<div class="sc-method">使用方法：<b style="color:${color}">${opts.method}</b></div>` : ''}
+    ${opts.hint ? `<div class="sc-hint">${opts.hint}</div>` : ''}
+    <div class="sc-list">${list}</div>
+  </div>`;
+}
+$('#btnPlay').onclick = () => { if(!Engine.timer) Engine.auto(); };
+$('#btnPause').onclick = () => Engine.stop();
+$('#btnSpeed').onclick = () => {
+  Engine.speedIdx = (Engine.speedIdx + 1) % SPEEDS.length;
+  Engine.setSpeed(SPEED_MS[SPEEDS[Engine.speedIdx]]);
+  Engine.syncButtons();
+};
 $('#btnStep').onclick = () => Engine.step();
 $('#btnPrev').onclick = () => Engine.prev();
 $('#btnReset').onclick = () => Engine.reset();
-$('#btnNew').onclick = () => Engine.regenerate();
 
 /* ---------- 弹窗：文字描述（知识点讲解） / 自定义内容 ---------- */
 function openModal(id){
@@ -1436,13 +1469,6 @@ $('#btnCustom').onclick = ()=>{
 };
 $('#btnApplyOnly').onclick = ()=>applyCustom(false);
 $('#btnApplyCustom').onclick = ()=>applyCustom(true);
-$$('#speedGrp button').forEach(b=>{
-  b.onclick=()=>{
-    $$('#speedGrp button').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
-    Engine.setSpeed(parseInt(b.dataset.ms,10));
-  };
-});
 /* 键盘快捷键：忽略输入框内的按键，避免干扰参数录入 */
 document.addEventListener('keydown', e=>{
   if(!$('#view-demo').classList.contains('active')) return;
@@ -1450,11 +1476,11 @@ document.addEventListener('keydown', e=>{
   if(t && (t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')) return;
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   const k=e.key;
-  if(k===' '||k==='Spacebar'){ e.preventDefault(); Engine.auto(); }
+  if(k===' '||k==='Spacebar'){ e.preventDefault(); if(Engine.timer) Engine.stop(); else Engine.auto(); }
   else if(k==='ArrowRight'){ e.preventDefault(); Engine.step(); }
   else if(k==='ArrowLeft'){ e.preventDefault(); Engine.prev(); }
   else if(k==='r'||k==='R'){ e.preventDefault(); Engine.reset(); }
-  else if(k==='n'||k==='N'){ e.preventDefault(); if(!$('#btnNew').disabled) Engine.regenerate(); }
+  else if(k==='n'||k==='N'){ e.preventDefault(); if(MOD[Engine.key] && MOD[Engine.key].canRegenerate) Engine.regenerate(); }
 });
 
 /* ---------- hash 路由：打开页面直接进计算舞台 ---------- */
@@ -2606,30 +2632,39 @@ MOD.enc = {
 
     /* 卡片渲染：cur=0 区位 / 1 国标 / 2 机内；覆盖式只渲染当前正在计算的码 */
     const renderCard=(cur)=>{
+      const twoCol='display:grid;grid-template-columns:1fr 1fr;gap:6px clamp(8px,1.6vw,18px);align-items:start;width:100%';
       if(cur===0){
         return this._card('cur','区位码','GB2312 中的位置 · 十进制',
           `<div class="enc-calc-row">
              <span class="enc-chip src">区号 ${qh}</span>
              <span class="enc-chip src">位号 ${wh}</span>
            </div>
-           <div class="enc-mini">
-             <div class="enc-h">区号 ${qh}₁₀ ÷ 16 取余（余数逆序）</div>${divHtml(qRows)}
-             <div class="enc-h" style="margin-top:6px">位号 ${wh}₁₀ ÷ 16 取余（余数逆序）</div>${divHtml(wRows)}
+           <div style="${twoCol}">
+             <div class="enc-mini">
+               <div class="enc-h">区号 ${qh}₁₀ ÷ 16 取余（余数逆序）</div>${divHtml(qRows)}
+             </div>
+             <div class="enc-mini">
+               <div class="enc-h">位号 ${wh}₁₀ ÷ 16 取余（余数逆序）</div>${divHtml(wRows)}
+             </div>
+             <div class="enc-calc">区 ${qh}₁₀ <span class="enc-op">=</span> <span class="enc-res">${qhHex}H</span></div>
+             <div class="enc-calc">位 ${wh}₁₀ <span class="enc-op">=</span> <span class="enc-res">${whHex}H</span></div>
            </div>
-           <div class="enc-calc">区 ${qh}₁₀ <span class="enc-op">=</span> <span class="enc-res">${qhHex}H</span></div>
-           <div class="enc-calc">位 ${wh}₁₀ <span class="enc-op">=</span> <span class="enc-res">${whHex}H</span></div>
            <div class="enc-big">区位码 ${weiCode}<sub style="font-size:.45em;color:var(--text-3)">十进制</sub></div>`);
       }
       if(cur===1){
         return this._card('cur','国标码','区位码 + 2020H（区、位分别 +20H）',
-          `<div class="enc-calc">区 ${qhHex}H <span class="enc-op">+ 20H</span> <span class="enc-eq">=</span> <span class="enc-res">${gbQ}H</span></div>
-           <div class="enc-calc">位 ${whHex}H <span class="enc-op">+ 20H</span> <span class="enc-eq">=</span> <span class="enc-res">${gbW}H</span></div>
+          `<div style="${twoCol}">
+             <div class="enc-calc">区 ${qhHex}H <span class="enc-op">+ 20H</span> <span class="enc-eq">=</span> <span class="enc-res">${gbQ}H</span></div>
+             <div class="enc-calc">位 ${whHex}H <span class="enc-op">+ 20H</span> <span class="enc-eq">=</span> <span class="enc-res">${gbW}H</span></div>
+           </div>
            <div class="enc-big">国标码 ${gbQ}${gbW}H</div>
            <div class="enc-sub">国标码 = 区位码 + 2020H</div>`);
       }
       return this._card('done','机内码','国标码 + 8080H（区、位分别 +80H）',
-        `<div class="enc-calc">区 ${gbQ}H <span class="enc-op">+ 80H</span> <span class="enc-eq">=</span> <span class="enc-res">${neiQ}H</span></div>
-         <div class="enc-calc">位 ${gbW}H <span class="enc-op">+ 80H</span> <span class="enc-eq">=</span> <span class="enc-res">${neiW}H</span></div>
+        `<div style="${twoCol}">
+           <div class="enc-calc">区 ${gbQ}H <span class="enc-op">+ 80H</span> <span class="enc-eq">=</span> <span class="enc-res">${neiQ}H</span></div>
+           <div class="enc-calc">位 ${gbW}H <span class="enc-op">+ 80H</span> <span class="enc-eq">=</span> <span class="enc-res">${neiW}H</span></div>
+         </div>
          <div class="enc-big">机内码 ${neiQ}${neiW}H</div>
          <div class="enc-sub">计算机内部存储汉字使用机内码 · 占 2 字节</div>`);
     };
@@ -2760,10 +2795,7 @@ MOD.enc = {
       font:'字形码容量计算'
     };
     $('#stage').innerHTML=`<div class="stage-hd"><span>${labelMap[sub]||'字符编码'}</span><span class="state">准备就绪</span></div>
-      <div style="text-align:center;padding:clamp(16px,3vw,28px) 0;color:#94A3B8">
-        <div style="font-size:clamp(13px,1.8vw,16px);margin-bottom:8px">使用 <b style="color:${this.color}">${info.method||''}</b></div>
-        <div style="font-size:clamp(13px,1.6vw,15px)">点击「播放」或「下一步」开始逐步推导</div>
-      </div>`;
+      ${startCard({color:this.color, soft:this.soft, method:info.method||'', hint:'子页面之间相互独立，切换后从第 1 步重新推导。'})}`;
   },
   generate(){
     const sub=this.currentSub;
@@ -2803,6 +2835,11 @@ MOD.enc = {
 if(!document.getElementById('mod-media-css')){
   document.head.insertAdjacentHTML('beforeend', `<style id="mod-media-css">
     .mm-wrap{display:flex;flex-direction:column;gap:clamp(10px,2vw,16px);width:100%}
+    .mm-rail{display:flex;align-items:stretch;gap:clamp(4px,.8vw,8px);width:100%;background:var(--surface-2);border:1px dashed var(--border);border-radius:14px;padding:clamp(8px,1.4vw,14px) clamp(10px,1.6vw,16px)}
+    .mm-rail .rail-chip{flex:1 1 0;min-width:0;text-align:center;font-size:clamp(12px,1.35vw,15px);font-weight:700;padding:clamp(6px,1vw,10px) 6px;border-radius:10px;background:#fff;border:1px solid var(--border);color:var(--text-3);white-space:normal;line-height:1.25;word-break:break-word}
+    .mm-rail .rail-chip.done{color:#15803D;border-color:#BFE9CF;background:#F2FCF6}
+    .mm-rail .rail-chip.cur{color:#B45309;border-color:var(--orange);background:#FFF7E8;box-shadow:0 2px 10px rgba(245,158,11,.18)}
+    .mm-rail .rail-arrow{flex:none;color:var(--text-3);font-weight:700;font-size:clamp(12px,1.3vw,15px)}
     .mm-step{border:1px solid var(--border);border-radius:var(--radius);background:#fff;padding:clamp(12px,2vw,20px);width:100%}
     .mm-step.done{opacity:.72;background:var(--surface-2);border-left:4px solid var(--green)}
     .mm-step.cur{border:2px solid var(--orange);background:#FFFCF5;box-shadow:0 4px 18px rgba(245,158,11,.12)}
@@ -2957,6 +2994,13 @@ MOD.media = {
   /* 覆盖式步骤画布：blocks 为 {title, desc, body} 数组；第 i 步只渲染当前步骤，历史步骤由 Engine 回退重绘 */
   _renderStep(label, statePrefix, blocks, i){
     const bk=blocks[i];
+    /* 计算进度轨：把本子页面的 5~6 个阶段横排钉在底部，当前阶段高亮，避免舞台下方大片留白 */
+    const rail = blocks.map((b,k)=>{
+      const cls = k<i ? 'done' : (k===i ? 'cur' : '');
+      const t = b.short || b.title;
+      return `<span class="rail-chip ${cls}" title="${esc(b.title)}">${k+1}. ${esc(t)}</span>` +
+             (k<blocks.length-1 ? '<span class="rail-arrow">→</span>' : '');
+    }).join('');
     $('#stage').innerHTML=`<div class="stage-hd"><span>${label}</span><span class="state">${statePrefix} 第 ${i+1}/${blocks.length} 步</span></div>
       <div class="mm-wrap">
         <div class="mm-step cur write-in">
@@ -2965,6 +3009,7 @@ MOD.media = {
           <div class="mm-note" style="margin-bottom:clamp(6px,1vw,10px)">${bk.desc}</div>
           <div class="mm-body">${bk.body()}</div>
         </div>
+        <div class="mm-rail">${rail}</div>
       </div>`;
   },
   _stepsFromBlocks(label, statePrefix, blocks){
@@ -3181,10 +3226,7 @@ MOD.media = {
       image:'图像编码（采样 · 量化 · 编码）'
     };
     $('#stage').innerHTML=`<div class="stage-hd"><span>${labelMap[sub]||'音视频容量'}</span><span class="state">准备就绪</span></div>
-      <div style="text-align:center;padding:clamp(16px,3vw,28px) 0;color:#94A3B8">
-        <div style="font-size:clamp(13px,1.8vw,16px);margin-bottom:8px">使用 <b style="color:${this.color}">${info.method||''}</b></div>
-        <div style="font-size:clamp(13px,1.6vw,15px)">点击「播放」或「下一步」开始手写推导</div>
-      </div>`;
+      ${startCard({color:this.color, soft:this.soft, method:info.method||'', hint:'容量公式：容量 = 采样率 × 采样位数 × 声道数 × 时长 ÷ 8（字节）；未压缩、按 1 KB = 1024 B 换算。'})}`;
   },
   generate(){
     switch(this.currentSub){
@@ -3363,6 +3405,7 @@ MOD.ip = {
         let cls;
         if(role==='mask'){ cls = isNet ? 'nb' : 'hb-zero'; }
         else if(role==='result'){ cls = 'rs'; }
+        else if(role==='plain'){ cls = ''; }
         else if(role==='broad' && highlightHost && !isNet){ cls = 'hb-hot'; }
         else { cls = isNet ? 'nb' : 'hb'; }
         return `<div class="bd32 ${cls} write-in" style="animation-delay:${delayBase+pos*0.018}s">${b}</div>`;
@@ -3459,9 +3502,14 @@ MOD.ip = {
     steps.push({ desc:`写出待分类的 IPv4 地址：<b class="c-op">${str}</b>`,
       draw:()=>{
         $('#stage').innerHTML = `<div class="stage-hd"><span>${label}</span><span class="state">准备</span></div>
-          <div style="text-align:center;padding:clamp(18px,3vw,28px) 0">
-            <span style="font-family:var(--mono);font-size:clamp(22px,4vw,32px);font-weight:700;color:var(--text)">${this.typeChars(str)}</span>
-            <span class="caret pen"></span>
+          <div style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:clamp(8px,1.6vw,16px);width:100%">
+            <div style="text-align:center">
+              <span style="font-family:var(--mono);font-size:clamp(30px,4.6vw,44px);font-weight:700;color:var(--text)">${this.typeChars(str)}</span>
+              <span class="caret pen"></span>
+            </div>
+            <div class="step-title"><span class="st-dot"></span>点分十进制 → 32 位二进制（每段 8 位，共 4 段）</div>
+            ${this.binRow32(arr,-1,{role:'plain',label:''})}
+            <div class="annot" style="text-align:center">每段取值范围 0~255，正好 8 位二进制；按 8 位一组加点书写，与点分十进制一一对应</div>
           </div>`;
       }});
     // 2. 高亮第一段
@@ -3748,10 +3796,7 @@ MOD.ip = {
     const info = this.subTabs.find(t=>t.id===sub) || {};
     const labelMap = { classify:'IPv4 地址分类', mask:'子网掩码计算', network:'网络地址计算', hostrange:'主机范围与数量' };
     $('#stage').innerHTML = `<div class="stage-hd"><span>${labelMap[sub]||'IP 与子网'}</span><span class="state">准备就绪</span></div>
-      <div style="text-align:center;padding:clamp(16px,3vw,28px) 0;color:#94A3B8">
-        <div style="font-size:clamp(13px,1.8vw,16px);margin-bottom:8px">使用 <b style="color:#06B6D4">${info.method||''}</b></div>
-        <div style="font-size:clamp(13px,1.6vw,15px)">点击「播放」或「下一步」开始手写推导</div>
-      </div>`;
+      ${startCard({color:'#06B6D4', soft:'#E6F9FE', method:info.method||'', hint:'32 位二进制按 8 位一组加点书写：蓝色 = 网络位，绿色 = 主机位，橙色 = AND 结果或变化位。'})}`;
   },
   generate(){
     switch(this.currentSub){
@@ -4389,10 +4434,7 @@ MOD.excel = {
       hint = `在上方选择复制方向与步数（当前：向${L.label} ${N} 格，起点 ${anchor}），点击「播放」开始推导`;
     }
     $('#stage').innerHTML = `<div class="stage-hd"><span>${labelMap[sub]||'Excel 公式'}</span><span class="state">准备就绪</span></div>
-      <div style="text-align:center;padding:clamp(16px,3vw,28px) 0;color:#94A3B8">
-        <div style="font-size:clamp(13px,1.8vw,16px);margin-bottom:8px">使用 <b style="color:#22C55E">${info.method||''}</b></div>
-        <div style="font-size:clamp(13px,1.6vw,15px)">${hint}</div>
-      </div>`;
+      ${startCard({color:'#22C55E', soft:'#EAFAF1', method:info.method||'', hint:hint, list:['在右侧「选项」里选择引用类型或统计函数','在下方参数区设置复制方向、步数与起点单元格','点「下一步」逐个观察引用变化，或点「播放」自动演示']})}`;
   },
 
   generate(){
@@ -5204,10 +5246,7 @@ MOD.pyexpr = {
     const tab = this.subTabs.find(t => t.id === this.currentSub);
     $('#stage').innerHTML = `<div class="stage-hd"><span>${labelMap[this.currentSub] || 'Python 表达式'}</span><span class="state">准备就绪</span></div>
       <div class="step-title"><span class="st-dot"></span>${tab ? tab.label : ''}</div>
-      <div style="text-align:center;padding:clamp(18px,3.5vw,30px) 0;color:#94A3B8">
-        <div style="font-size:clamp(13px,1.9vw,16px);margin-bottom:8px">点击「播放」或「下一步」开始浏览</div>
-        <div style="font-size:clamp(12.5px,1.6vw,14px)">橙色 = 当前项 · 绿色 = 已完成 · 灰色 = 待浏览</div>
-      </div>`;
+      ${startCard({color:'#8B5CF6', soft:'#F3EEFF', method:(tab?tab.label:''), hint:'橙色 = 当前项 · 绿色 = 已完成 · 灰色 = 待浏览', list:['在右侧「选项」里选择要浏览的知识分类','点「下一步」逐项浏览，或点「播放」自动放映','随时可点「文字描述」查看这一类的完整知识点']})}`;
   },
   generate() {
     switch (this.currentSub) {
@@ -6586,7 +6625,7 @@ MOD.tree = {
     const t = this._t;
 
     let head = `<div class="stage-hd" style="margin-bottom:4px;line-height:1.2;font-size:clamp(12px,1.6vw,14px)">
-      <span>二叉树 · ${meta.name}</span><span class="state">${vis.size}/${t.nodes.length}</span></div>`;
+      <span>二叉树 · ${meta.name}</span><span class="state">已访问 ${vis.size} / ${t.nodes.length} 个节点</span></div>`;
     head += `<div class="step-title" style="margin-bottom:4px;padding:3px 10px;line-height:1.3">
       <span class="st-dot"></span>${done ? '遍历完成' : '节点访问状态'}</div>`;
     let svg = `<div class="svg-box" style="margin-bottom:0;display:flex;justify-content:center;background:var(--surface-2);flex:1;min-height:0;overflow:hidden">
@@ -7166,7 +7205,7 @@ MOD.graph = {
     const pathSet = opts.pathKeys || new Set();
 
     let head = `<div class="stage-hd" style="margin-bottom:4px;line-height:1.2;font-size:clamp(12px,1.6vw,14px)">
-      <span>无向图 · ${meta.name}</span><span class="state">${vis.size}/${g.nodes.length}</span></div>`;
+      <span>无向图 · ${meta.name}</span><span class="state">已访问 ${vis.size} / ${g.nodes.length} 个顶点</span></div>`;
     head += `<div class="step-title" style="margin-bottom:4px;padding:3px 10px;line-height:1.3">
       <span class="st-dot"></span>${done ? '遍历完成' : '顶点访问状态'}</div>`;
     let svg = `<div class="svg-box" style="margin-bottom:0;display:flex;justify-content:center;background:var(--surface-2);flex:1;min-height:0;overflow:hidden">
