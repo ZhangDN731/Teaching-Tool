@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>翻牌点名 · 扑克牌随机点名</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='2' width='16' height='20' rx='3' fill='%234F6BFF'/%3E%3Cpath d='M12 7l2.2 3.4L17 12l-2.8 1.6L12 17l-2.2-3.4L7 12l2.8-1.6z' fill='white'/%3E%3C/svg%3E" />
+<style>
+:root{
+  --bg-gradient: linear-gradient(135deg,#E6ECFF 0%,#DCEEFF 45%,#EDE8FF 100%);
+  --surface:#FFFFFF; --surface-2:#F8FAFF;
+  --radius-lg:20px; --radius:14px; --radius-sm:10px;
+  --shadow-card:0 4px 24px rgba(79,107,255,.08),0 1px 3px rgba(0,0,0,.04);
+  --shadow-hover:0 10px 30px rgba(79,107,255,.18),0 2px 6px rgba(0,0,0,.05);
+  --accent:#4F6BFF; --accent-hover:#3D56E0; --accent-soft:rgba(79,107,255,.08);
+  --cyan:#38BDF8; --green:#22C55E; --orange:#F59E0B; --red:#EF4444;
+  --text:#0F172A; --text-2:#334155; --text-3:#64748B;
+  --border:rgba(79,107,255,.12);
+  --grad-text:linear-gradient(90deg,#4F6BFF,#38BDF8);
+  --font:"Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden}
+body{
+  font-family:var(--font);color:var(--text);line-height:1.5;min-height:100vh;
+  background:var(--bg-gradient);
+  display:flex;flex-direction:column;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle at 12% 14%,rgba(79,107,255,.09),transparent 34%),
+    radial-gradient(circle at 88% 82%,rgba(56,189,248,.09),transparent 34%);
+}
+.wrap{position:relative;z-index:1;width:100%;max-width:1320px;margin:0 auto;padding:14px 18px 30px;flex:1;display:flex;flex-direction:column;gap:12px}
+
+/* ===== 顶栏 ===== */
+.topbar{display:flex;align-items:center;gap:12px;min-height:38px}
+.back{
+  display:inline-flex;align-items:center;gap:5px;text-decoration:none;
+  font-size:12.5px;font-weight:600;color:var(--text-3);background:#fff;
+  border:1px solid var(--border);border-radius:999px;padding:6px 13px;
+  box-shadow:var(--shadow-card);transition:.2s ease;white-space:nowrap;
+}
+.back:hover{color:var(--accent);border-color:rgba(79,107,255,.35);transform:translateX(-2px)}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--text);letter-spacing:.5px}
+.brand .mark{
+  width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#4F6BFF,#38BDF8);color:#fff;
+}
+.brand .mark svg{width:14px;height:14px}
+.head-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ghost-btn{
+  font-family:var(--font);font-size:12.5px;font-weight:600;color:var(--text-2);
+  background:#fff;border:1px solid var(--border);border-radius:999px;
+  padding:7px 14px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  box-shadow:var(--shadow-card);transition:.2s ease;white-space:nowrap;
+}
+.ghost-btn:hover{color:var(--accent);border-color:rgba(79,107,255,.35);box-shadow:var(--shadow-hover)}
+.ghost-btn svg{width:14px;height:14px}
+.ghost-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+
+/* ===== 标题 ===== */
+.hero{text-align:center;padding:2px 0 0}
+.hero h1{font-size:27px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
+.hero h1 .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:12.5px;color:var(--text-3);margin-top:4px}
+.hero p b{color:var(--text-2);font-weight:700}
+
+/* ===== 工具栏 ===== */
+.panel{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-card);padding:10px 12px;
+}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.file-btn{
+  position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#4F6BFF,#38BDF8);color:#fff;border:none;border-radius:11px;
+  padding:9px 16px;font-size:13px;font-weight:700;font-family:var(--font);
+  cursor:pointer;min-height:40px;box-shadow:0 5px 16px rgba(79,107,255,.28);transition:.2s ease;
+}
+.file-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(79,107,255,.36)}
+.file-btn svg{width:15px;height:15px}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.tool-btn{
+  font-family:var(--font);font-size:12.5px;font-weight:600;color:var(--text-2);
+  background:var(--surface-2);border:1px solid var(--border);border-radius:11px;
+  padding:8px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:.18s ease;white-space:nowrap;
+}
+.tool-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:rgba(79,107,255,.3)}
+.tool-btn svg{width:14px;height:14px}
+.tool-btn:disabled{opacity:.4;cursor:not-allowed}
+.tool-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.roster-badge{
+  display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);
+  font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap;
+}
+.roster-badge.empty{background:var(--surface-2);color:var(--text-3);border:1px dashed var(--border);font-weight:600}
+.roster-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.tpl-link{font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;border-bottom:1px dashed rgba(79,107,255,.5);padding-bottom:1px;white-space:nowrap}
+.tpl-link:hover{color:var(--accent-hover)}
+
+/* ===== 粘贴导入 ===== */
+.paste-panel{display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:12px}
+.paste-panel.open{display:block;animation:fadeDown .22s ease}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.paste-panel textarea{
+  width:100%;min-height:92px;resize:vertical;font-family:var(--font);font-size:13px;line-height:1.6;
+  padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--surface-2);color:var(--text);
+}
+.paste-panel textarea:focus{outline:none;border:1.5px solid var(--accent);background:#fff}
+.paste-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.mini-btn{
+  font-family:var(--font);font-size:12.5px;font-weight:700;border-radius:9px;padding:7px 15px;min-height:36px;
+  cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--accent);transition:.18s ease;
+}
+.mini-btn:hover{background:var(--accent-soft)}
+.mini-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mini-btn.primary:hover{background:var(--accent-hover)}
+.status{font-size:12.5px;min-height:17px;color:var(--text-3);text-align:center}
+.status.ok{color:var(--green);font-weight:600}
+.status.err{color:var(--red);font-weight:600}
+
+/* ===== 进度 ===== */
+.progress-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.progress-text{font-size:12.5px;color:var(--text-3);white-space:nowrap}
+.progress-text b{font-size:16px;color:var(--text);font-weight:800}
+.progress-text .sep{color:var(--border);margin:0 3px}
+.progress-track{flex:1 1 160px;height:8px;border-radius:999px;background:rgba(79,107,255,.1);overflow:hidden;min-width:120px}
+.progress-fill{
+  height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#4F6BFF,#38BDF8);
+  transition:width .45s cubic-bezier(.2,.8,.2,1);
+}
+.remain-tip{font-size:12px;color:var(--text-3);white-space:nowrap}
+.remain-tip b{color:var(--accent);font-weight:800}
+
+/* ===== 牌桌 ===== */
+.stage{position:relative;flex:1;min-height:260px;display:flex;flex-direction:column}
+.deck{
+  display:flex;flex-wrap:wrap;justify-content:center;align-content:center;
+  gap:clamp(8px,1vw,14px);width:100%;margin-block:auto;padding:4px 0;
+}
+.card{
+  position:relative;width:var(--cw,clamp(80px,8.4vw,132px));flex:0 0 auto;aspect-ratio:5/7;perspective:1100px;cursor:pointer;
+  animation:dealIn .45s cubic-bezier(.2,.8,.25,1) backwards;
+  animation-delay:min(calc(var(--i,0) * 18ms),420ms);
+  -webkit-tap-highlight-color:transparent;
+}
+@keyframes dealIn{
+  from{opacity:0;transform:translateY(26px) scale(.88) rotate(-4deg)}
+  to{opacity:1;transform:none}
+}
+.card-inner{
+  position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .62s cubic-bezier(.3,.9,.25,1);
+  border-radius:9px;
+  box-shadow:0 3px 10px rgba(30,42,107,.14),0 1px 2px rgba(0,0,0,.05);
+}
+.card:not(.flipped):hover .card-inner{transform:translateY(-6px) rotate(-1.4deg);box-shadow:0 14px 26px rgba(30,42,107,.24)}
+.card:not(.flipped):active .card-inner{transform:translateY(-2px) scale(.98)}
+.card.flipped .card-inner{transform:rotateY(180deg);box-shadow:0 10px 26px rgba(79,107,255,.24),0 2px 6px rgba(0,0,0,.06)}
+.face{
+  position:absolute;inset:0;border-radius:9px;overflow:hidden;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;
+}
+
+/* 牌背 */
+.c-back{
+  background:
+    radial-gradient(circle at 24% 18%,rgba(255,255,255,.22),transparent 46%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 5px,transparent 5px 11px),
+    linear-gradient(150deg,#2C3C93 0%,#4F6BFF 52%,#202F78 100%);
+  border:1px solid rgba(255,255,255,.5);
+  align-items:center;justify-content:center;
+  color:#fff;
+}
+.c-back::after{
+  content:"";position:absolute;inset:5px;border-radius:5px;
+  border:1px solid rgba(255,255,255,.34);pointer-events:none;
+}
+.c-back .back-suit{
+  font-size:clamp(26px,4.2vw,48px);line-height:1;opacity:.9;
+  text-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+.c-back .back-no{
+  position:absolute;left:7px;bottom:5px;font-size:9.5px;font-weight:700;
+  letter-spacing:.6px;opacity:.62;
+}
+.c-back .back-line{
+  position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#7DD3FC,#fff,#7DD3FC);opacity:.55;
+}
+
+/* 牌面 */
+.c-front{
+  transform:rotateY(180deg);
+  background:linear-gradient(165deg,#FFFFFF 0%,#F7F9FF 100%);
+  border:1px solid rgba(79,107,255,.22);
+  align-items:center;justify-content:center;padding:6px;
+}
+.c-front::after{
+  content:"";position:absolute;inset:4px;border-radius:5px;
+  border:1px solid rgba(79,107,255,.14);pointer-events:none;
+}
+.c-front.red::after{border-color:rgba(239,68,68,.16)}
+.corner{
+  position:absolute;display:flex;flex-direction:column;align-items:center;gap:0;
+  font-size:clamp(9px,1.3vw,15px);font-weight:800;line-height:1;color:#2C3C93;
+}
+.corner.tl{top:7px;left:8px}
+.corner.br{bottom:7px;right:8px;transform:rotate(180deg)}
+.c-front.red .corner{color:#E23A3A}
+.corner span:last-child{font-size:clamp(10px,1.4vw,16px)}
+.c-name{
+  font-size:24px;font-weight:800;line-height:1.15;text-align:center;
+  word-break:break-word;padding:0;max-width:100%;
+  background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.card.flipped .c-front{animation:cardGlow .6s ease}
+@keyframes cardGlow{
+  0%{box-shadow:inset 0 0 0 0 rgba(79,107,255,0)}
+  50%{box-shadow:inset 0 0 22px 2px rgba(79,107,255,.35)}
+  100%{box-shadow:inset 0 0 0 0 rgba(79,107,255,0)}
+}
+/* 洗牌动画 */
+.deck.shuffling .card{animation:shuffleFly .58s ease-in-out both}
+@keyframes shuffleFly{
+  0%{transform:translate(0,0) rotate(0) scale(1)}
+  35%{transform:translate(var(--sx,0),-22px) rotate(var(--sr,-8deg)) scale(.9)}
+  70%{transform:translate(calc(var(--sx,0) * -.6),12px) rotate(calc(var(--sr,-8deg) * -1)) scale(.94)}
+  100%{transform:translate(0,0) rotate(0) scale(1)}
+}
+
+/* 空状态 */
+.empty{
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  border:2px dashed rgba(79,107,255,.22);border-radius:var(--radius-lg);
+  background:rgba(255,255,255,.55);padding:44px 20px;text-align:center;
+}
+.empty.show{display:flex}
+.empty .empty-icon{
+  width:58px;height:58px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-card);color:var(--accent);
+}
+.empty .empty-icon svg{width:28px;height:28px}
+.empty h3{font-size:15px;font-weight:800;color:var(--text)}
+.empty p{font-size:12.5px;color:var(--text-3)}
+.empty .empty-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+/* ===== 已翻开记录 ===== */
+.log-panel{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.log-title{
+  font-size:12px;font-weight:800;color:var(--text-2);white-space:nowrap;
+  display:flex;align-items:center;gap:6px;padding-top:5px;
+}
+.log-title svg{width:14px;height:14px;color:var(--accent)}
+.log-list{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-height:26px;align-items:center}
+.log-empty{font-size:12px;color:var(--text-3)}
+.log-chip{
+  display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--text-2);
+  background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:4px 11px;
+  animation:chipIn .25s ease;
+}
+.log-chip strong{color:var(--accent);font-weight:700}
+.log-chip .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.6}
+@keyframes chipIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.log-clear{font-size:11.5px;color:var(--text-3);background:none;border:none;cursor:pointer;font-family:var(--font);text-decoration:underline;text-underline-offset:2px;padding:4px 2px}
+.log-clear:hover{color:var(--accent)}
+
+.foot{text-align:center;font-size:11px;color:var(--text-3);margin-top:2px}
+
+/* ===== 响应式 ===== */
+@media(max-width:640px){
+  .wrap{padding:10px 12px 22px;gap:10px}
+  .hero h1{font-size:21px}
+  .hero p{font-size:11.5px}
+  .deck{gap:8px}
+  .toolbar .tool-right{width:100%;margin-left:0;justify-content:space-between}
+  .tool-btn{flex:1 1 auto;justify-content:center}
+  .file-btn{flex:1 1 100%;justify-content:center}
+  .back span{display:none}
+  .brand{font-size:12px}
+  .progress-row{gap:8px}
+  .remain-tip{width:100%}
+}
+@media(min-width:1600px){
+  .wrap{max-width:1520px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <a class="back" href="../index.html">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>工具集</span>
+    </a>
+    <div class="brand">
+      <span class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="17" rx="2.2"/><path d="M19 7v11.5a2.5 2.5 0 0 1-2.5 2.5H8"/></svg>
+      </span>
+      翻牌点名
+    </div>
+    <div class="head-right">
+      <button class="ghost-btn" id="fsBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        全屏
+      </button>
+    </div>
+  </div>
+
+  <!-- 标题 -->
+  <div class="hero">
+    <h1>一张牌，<span class="grad">一个名字</span></h1>
+    <p>导入名单即发牌 · 点哪张翻哪张 · <b>可反复翻开、随时洗牌重发</b></p>
+  </div>
+
+  <!-- 工具栏 -->
+  <div class="panel toolbar">
+    <label class="file-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      导入名单
+      <input type="file" id="stuFile" accept=".txt,.csv" />
+    </label>
+    <button class="tool-btn" id="pasteToggle" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      粘贴导入
+    </button>
+    <button class="tool-btn" id="shuffleBtn" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      重新洗牌
+    </button>
+    <button class="tool-btn" id="coverBtn" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>
+      全部盖回
+    </button>
+
+    <div class="tool-right">
+      <button class="tool-btn" id="randomBtn" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.4"/><circle cx="15.5" cy="15.5" r="1.4"/><circle cx="12" cy="12" r="1.4"/></svg>
+        随机翻一张
+      </button>
+      <span class="roster-badge empty" id="rosterBadge">未导入名单</span>
+      <a class="tpl-link" href="../点名系统/学生名单模板.txt" download>下载模板</a>
+    </div>
+  </div>
+
+  <div class="paste-panel" id="pastePanel">
+    <textarea id="pasteText" placeholder="每行一个姓名，支持学号或备注，例如：&#10;张三&#10;李四&#10;王五"></textarea>
+    <div class="paste-actions">
+      <button class="mini-btn" id="pasteCancel" type="button">取消</button>
+      <button class="mini-btn primary" id="pasteLoad" type="button">导入并发牌</button>
+    </div>
+  </div>
+
+  <p class="status" id="status"></p>
+
+  <!-- 进度 -->
+  <div class="panel progress-row">
+    <div class="progress-text">已翻开 <b id="flippedCount">0</b><span class="sep">/</span><span id="totalCount">0</span> 张</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="remain-tip">剩余 <b id="remainCount">0</b> 张未翻</div>
+  </div>
+
+  <!-- 牌桌 -->
+  <div class="stage" id="stage">
+    <div class="deck" id="deck"></div>
+    <div class="empty show" id="empty">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="17" rx="2.2"/><path d="M19 7v11.5a2.5 2.5 0 0 1-2.5 2.5H8"/><path d="M9.5 10.5l1.8 2.7 1.8-2.7-1.8 4.5z"/></svg>
+      </div>
+      <h3>还没有发牌</h3>
+      <p>导入班级名单，每名学生就会变成一张扑克牌</p>
+      <div class="empty-actions">
+        <label class="file-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          导入名单
+          <input type="file" id="stuFile2" accept=".txt,.csv" />
+        </label>
+        <button class="tool-btn" id="pasteToggle2" type="button">粘贴名单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 已翻开记录 -->
+  <div class="panel log-panel">
+    <div class="log-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      已翻开
+    </div>
+    <div class="log-list" id="logList"><span class="log-empty">翻开的同学会依次记录在这里</span></div>
+    <button class="log-clear" id="logClear" type="button">清空记录</button>
+  </div>
+
+  <div class="foot">纯前端 · 双击即可使用 · 名单自动保存在本机浏览器</div>
+</div>
+
+<script>
+/* ========== 基础工具 ========== */
+const SUITS = [
+  { s:'♠', red:false },
+  { s:'♥', red:true  },
+  { s:'♦', red:true  },
+  { s:'♣', red:false }
+];
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const STORE_KEY = 'fanpai_roster_v1';
+
+const deckEl   = document.getElementById('deck');
+const emptyEl  = document.getElementById('empty');
+const badge    = document.getElementById('rosterBadge');
+const statusEl = document.getElementById('status');
+const pastePanel = document.getElementById('pastePanel');
+
+let cards = [];        // [{id,name,suit,rank,red,flipped}]
+let flippedLog = [];   // [{id,name}]
+let busy = false;      // 洗牌动画期间锁定
+
+function setStatus(msg, type){
+  statusEl.textContent = msg || '';
+  statusEl.className = 'status' + (type ? ' ' + type : '');
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function parseTxt(content){
+  return content.replace(/^\uFEFF/, '').split(/\r?\n/)
+    .map(s => s.trim()).filter(s => s.length > 0);
+}
+
+/* ========== 名单 → 牌 ========== */
+function buildCards(names){
+  cards = names.map((name, i) => {
+    const suit = SUITS[i % 4];
+    const rank = RANKS[Math.floor(i / 4) % 13];
+    return {
+      id: 'c' + i + '_' + Math.random().toString(36).slice(2, 7),
+      name,
+      suit: suit.s,
+      red: suit.red,
+      rank,
+      flipped: false
+    };
+  });
+  flippedLog = [];
+}
+
+function renderDeck(animateDeal){
+  deckEl.innerHTML = cards.map((c, i) => `
+    <div class="card" data-id="${c.id}" role="button" tabindex="0" aria-label="第 ${i + 1} 张牌，点击翻开"
+         style="--i:${Math.min(i, 22)}">
+      <div class="card-inner">
+        <div class="face c-back">
+          <div class="back-line"></div>
+          <div class="back-suit">${c.suit}</div>
+          <div class="back-no">${String(i + 1).padStart(2, '0')}</div>
+        </div>
+        <div class="face c-front${c.red ? ' red' : ''}">
+          <div class="corner tl"><span>${c.rank}</span><span>${c.suit}</span></div>
+          <div class="c-name">${escapeHtml(c.name)}</div>
+          <div class="corner br"><span>${c.rank}</span><span>${c.suit}</span></div>
+        </div>
+      </div>
+    </div>`).join('');
+  if(animateDeal){ /* 由 CSS 动画自动完成 */ }
+  layoutDeck();
+  fitNames();
+}
+
+/* 计算每张牌尺寸：牌少时放大、牌多时按行均衡排布 */
+function layoutDeck(){
+  const n = cards.length;
+  if(!n){
+    deckEl.style.removeProperty('--cw');
+    deckEl.style.maxWidth = '';
+    return;
+  }
+  const avail = deckEl.parentElement.clientWidth;
+  const gap = parseFloat(getComputedStyle(deckEl).columnGap) || 12;
+  if(!avail) return;
+  const narrow = window.innerWidth <= 640;
+  const minW = narrow ? 76 : 104;
+  const maxCols = Math.max(1, Math.floor((avail + gap) / (minW + gap)));
+  const cols = Math.min(n, maxCols);
+  let w = (avail - (cols - 1) * gap) / cols;
+  w = Math.max(72, Math.min(narrow ? 116 : 200, w));
+  deckEl.style.setProperty('--cw', w.toFixed(1) + 'px');
+  deckEl.style.maxWidth = (cols * w + (cols - 1) * gap).toFixed(1) + 'px';
+  deckEl.style.marginInline = 'auto';
+}
+
+/* 根据牌宽和姓名长度自适应字号（不放大的先测量，避免单字换行） */
+function fitNames(){
+  deckEl.querySelectorAll('.card').forEach(card => {
+    const el = card.querySelector('.c-name');
+    const front = card.querySelector('.c-front');
+    if(!el || !front) return;
+    const w = card.clientWidth;
+    if(!w) return;
+    const len = el.textContent.trim().length;
+    const maxW = front.clientWidth - 14;
+    let size;
+    if(len <= 1) size = w * 0.50;
+    else if(len <= 2) size = w * 0.42;
+    else if(len === 3) size = w * 0.33;
+    else if(len <= 4) size = w * 0.26;
+    else if(len <= 6) size = w * 0.21;
+    else if(len <= 9) size = w * 0.165;
+    else size = w * 0.14;
+    size = Math.min(size, 72);
+    el.style.whiteSpace = len <= 4 ? 'nowrap' : 'normal';
+    el.style.fontSize = size.toFixed(1) + 'px';
+
+    let guard = 0;
+    while(el.scrollWidth > maxW && size > 10 && guard < 40){
+      size -= 0.8; guard++;
+      el.style.fontSize = size.toFixed(1) + 'px';
+    }
+  });
+}
+let fitTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => { layoutDeck(); fitNames(); }, 120);
+});
+
+/* ========== 状态刷新 ========== */
+function updateStats(){
+  const total = cards.length;
+  const flipped = cards.filter(c => c.flipped).length;
+  const remain = total - flipped;
+  document.getElementById('flippedCount').textContent = flipped;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('remainCount').textContent = remain;
+  document.getElementById('progressFill').style.width = total ? (flipped / total * 100) + '%' : '0%';
+
+  document.getElementById('shuffleBtn').disabled = total === 0 || busy;
+  document.getElementById('coverBtn').disabled = flipped === 0 || busy;
+  document.getElementById('randomBtn').disabled = remain === 0 || busy;
+}
+
+function renderLog(){
+  const list = document.getElementById('logList');
+  if(flippedLog.length === 0){
+    list.innerHTML = '<span class="log-empty">翻开的同学会依次记录在这里</span>';
+    return;
+  }
+  list.innerHTML = flippedLog.map((item, i) =>
+    `<span class="log-chip"><span class="dot"></span><strong>${String(i + 1).padStart(2, '0')}</strong>${escapeHtml(item.name)}</span>`
+  ).join('');
+}
+
+/* ========== 翻牌 ========== */
+function flipCard(cardEl, force){
+  const id = cardEl.dataset.id;
+  const data = cards.find(c => c.id === id);
+  if(!data || busy) return;
+
+  const willFlip = typeof force === 'boolean' ? force : !data.flipped;
+  if(willFlip === data.flipped) return;
+
+  data.flipped = willFlip;
+  cardEl.classList.toggle('flipped', willFlip);
+  cardEl.setAttribute('aria-pressed', willFlip ? 'true' : 'false');
+
+  if(willFlip){
+    flippedLog.push({ id, name: data.name });
+  }else{
+    flippedLog = flippedLog.filter(x => x.id !== id);
+  }
+  renderLog();
+  updateStats();
+
+  if(cards.length && cards.every(c => c.flipped)){
+    setStatus('全部翻完啦，点「重新洗牌」开始新一轮', 'ok');
+  }else{
+    setStatus('');
+  }
+}
+
+deckEl.addEventListener('click', e => {
+  const cardEl = e.target.closest('.card');
+  if(cardEl) flipCard(cardEl);
+});
+deckEl.addEventListener('keydown', e => {
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  const cardEl = e.target.closest('.card');
+  if(!cardEl) return;
+  e.preventDefault();
+  flipCard(cardEl);
+});
+
+/* ========== 发牌 / 洗牌 ========== */
+function dealFromNames(names, sourceLabel){
+  const seen = new Set();
+  const unique = [];
+  let dup = 0;
+  names.forEach(n => {
+    if(seen.has(n)){ dup++; return; }
+    seen.add(n);
+    unique.push(n);
+  });
+
+  buildCards(unique);
+  renderDeck(true);
+  emptyEl.classList.remove('show');
+  renderLog();
+  updateStats();
+
+  badge.textContent = '已发牌 ' + unique.length + ' 张';
+  badge.classList.remove('empty');
+  const dupTip = dup > 0 ? '（忽略 ' + dup + ' 个重复姓名）' : '';
+  setStatus((sourceLabel || '名单已导入') + '，共 ' + unique.length + ' 人' + dupTip, 'ok');
+
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(unique)); }catch(err){}
+}
+
+function shuffleDeck(){
+  if(busy || cards.length === 0) return;
+  busy = true;
+  setStatus('洗牌中…');
+
+  // 给每张牌随机的飞散方向
+  deckEl.querySelectorAll('.card').forEach(el => {
+    el.style.setProperty('--sx', (Math.random() * 120 - 60).toFixed(1) + 'px');
+    el.style.setProperty('--sr', (Math.random() * 24 - 12).toFixed(1) + 'deg');
+  });
+  deckEl.classList.add('shuffling');
+
+  setTimeout(() => {
+    // 真正打乱顺序（Fisher-Yates，等概率）
+    for(let i = cards.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    cards.forEach(c => c.flipped = false);
+    flippedLog = [];
+    busy = false;
+
+    deckEl.classList.remove('shuffling');
+    renderDeck(true);
+    renderLog();
+    updateStats();
+    setStatus('洗牌完成，' + cards.length + ' 张牌重新发好，可以继续翻了', 'ok');
+  }, 620);
+}
+
+function coverAll(){
+  if(busy) return;
+  cards.forEach(c => c.flipped = false);
+  flippedLog = [];
+  deckEl.querySelectorAll('.card').forEach(el => {
+    el.classList.remove('flipped');
+    el.setAttribute('aria-pressed', 'false');
+  });
+  renderLog();
+  updateStats();
+  setStatus('已全部盖回，牌序保持不变', 'ok');
+}
+
+function randomFlip(){
+  const rest = cards.filter(c => !c.flipped);
+  if(rest.length === 0) return;
+  const target = rest[Math.floor(Math.random() * rest.length)];
+  const el = deckEl.querySelector('.card[data-id="' + target.id + '"]');
+  if(!el) return;
+  el.scrollIntoView({ behavior:'smooth', block:'center' });
+  setTimeout(() => flipCard(el, true), 260);
+}
+
+/* ========== 导入 ========== */
+function handleFile(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const list = parseTxt(ev.target.result);
+    if(list.length === 0){ setStatus('文件内容为空', 'err'); return; }
+    dealFromNames(list, '已从《' + file.name + '》导入');
+  };
+  reader.readAsText(file, 'utf-8');
+  input.value = '';
+}
+['stuFile', 'stuFile2'].forEach(id => {
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('change', () => handleFile(el));
+});
+
+document.getElementById('pasteToggle').addEventListener('click', () => {
+  pastePanel.classList.toggle('open');
+  if(pastePanel.classList.contains('open')) document.getElementById('pasteText').focus();
+});
+document.getElementById('pasteToggle2').addEventListener('click', () => {
+  pastePanel.classList.add('open');
+  document.getElementById('pasteText').focus();
+});
+document.getElementById('pasteCancel').addEventListener('click', () => {
+  pastePanel.classList.remove('open');
+});
+document.getElementById('pasteLoad').addEventListener('click', () => {
+  const list = parseTxt(document.getElementById('pasteText').value);
+  if(list.length === 0){ setStatus('粘贴内容为空', 'err'); return; }
+  dealFromNames(list, '粘贴导入成功');
+  pastePanel.classList.remove('open');
+});
+
+/* ========== 按钮绑定 ========== */
+document.getElementById('shuffleBtn').addEventListener('click', shuffleDeck);
+document.getElementById('coverBtn').addEventListener('click', coverAll);
+document.getElementById('randomBtn').addEventListener('click', randomFlip);
+document.getElementById('logClear').addEventListener('click', () => {
+  flippedLog = [];
+  renderLog();
+});
+
+/* 全屏 */
+const fsBtn = document.getElementById('fsBtn');
+fsBtn.addEventListener('click', () => {
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  }else{
+    document.exitFullscreen?.();
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  fsBtn.textContent = '';
+  fsBtn.insertAdjacentHTML('beforeend',
+    document.fullscreenElement
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>退出全屏'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>全屏');
+  setTimeout(() => { layoutDeck(); fitNames(); }, 60);
+});
+
+/* ========== 启动：恢复上次名单 ========== */
+(function init(){
+  updateStats();
+  renderLog();
+  let saved = null;
+  try{ saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }catch(err){}
+  if(Array.isArray(saved) && saved.length > 0){
+    dealFromNames(saved, '已恢复上次名单');
+  }
+})();
+</script>
+</body>
+</html>
