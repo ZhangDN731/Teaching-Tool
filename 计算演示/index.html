@@ -204,28 +204,82 @@ details.theory .t-body th{background:var(--surface-3);color:var(--accent);font-w
 }
 .stage .stage-hd .state{color:var(--text-3);font-weight:600;font-family:var(--mono)}
 
-/* ===== 演示页一屏布局：固定视口高度，舞台弹性占满，其余区块固定不伸缩，始终一屏不滚动 ===== */
+/* ===== 演示页布局：左侧计算舞台铺满 + 右侧「选项 / 分级步骤列表」+ 底部控制栏，始终一屏 ===== */
 #view-demo.active{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
 #view-demo.active .demo-top{flex:none}
-#view-demo.active details.theory{flex:none;max-height:26vh;overflow:auto}
-#view-demo.active .sub-tabs{flex:none}
-#view-demo.active .panel-card{flex:none;min-height:0;display:flex;flex-direction:column;margin-bottom:0;overflow:hidden;padding:clamp(4px,.8vw,7px) clamp(8px,1.4vw,11px)}
+#view-demo.active #theoryBox{display:none!important}
+.demo-body{flex:1 1 auto;min-height:0;display:flex;gap:clamp(4px,.7vw,8px);padding:0 clamp(4px,.8vw,8px);overflow:hidden}
+.stage-col{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column}
+#view-demo.active .stage{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;margin:0;padding:clamp(6px,1vw,12px);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius)}
+/* 右侧栏：选项（子页面）+ 分级步骤列表 */
+.side-col{flex:0 0 clamp(168px,19vw,250px);min-width:0;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,.7vw,7px);padding:clamp(5px,.8vw,9px);background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.side-block{display:flex;flex-direction:column;min-height:0;gap:4px}
+.side-block.grow{flex:1 1 auto}
+.side-hd{display:flex;align-items:center;gap:5px;font-size:clamp(10px,1.2vw,12px);font-weight:800;color:var(--text-2);letter-spacing:.4px;flex:none}
+.side-hd .side-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none}
+.side-count{font-family:var(--mono);font-size:.85em;color:var(--text-3);font-weight:600;margin-left:auto}
+.side-col .sub-tabs{display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;overflow-y:auto;overflow-x:hidden;max-height:clamp(110px,26vh,230px);margin:0;padding:3px;scrollbar-width:thin}
+.side-col .sub-tabs::-webkit-scrollbar{width:4px}
+.side-col .sub-tabs::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:2px}
+.side-col .sub-tab{width:100%;text-align:left;padding:3px 7px;white-space:normal;line-height:1.3}
+.step-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:1px;scrollbar-width:thin}
+.step-list::-webkit-scrollbar{width:4px}
+.step-list::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:2px}
+.step-item{display:flex;align-items:flex-start;gap:5px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 5px;cursor:pointer;color:var(--text-3);font-family:var(--font);font-size:clamp(9.5px,1.05vw,11.5px);line-height:1.35;transition:background .12s,color .12s,border-color .12s}
+.step-item:hover{background:var(--surface-2);color:var(--text-2)}
+.step-item .si-n{flex:none;width:16px;height:16px;line-height:15px;text-align:center;border-radius:5px;background:var(--surface-3);color:var(--text-3);font-family:var(--mono);font-size:.85em;font-weight:700}
+.step-item .si-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.step-item.done{color:var(--text-2)}
+.step-item.done .si-n{background:#DCFCE7;color:#15803D}
+.step-item.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.step-item.cur .si-n{background:var(--accent);color:#fff}
+/* 底部控制栏 */
+.ctrlbar{flex:none;display:flex;flex-direction:column;gap:3px;padding:clamp(3px,.6vw,6px) clamp(4px,.8vw,8px) clamp(4px,.7vw,7px)}
+.ctrlbar .stepbar{margin:0}
+/* 交互类模块（栈/树/图/程序/Excel）的常驻操作区 */
+.ops-host{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:clamp(4px,.7vw,7px) clamp(6px,1vw,10px);background:#fff;border:1px solid var(--border);border-radius:8px;max-height:22vh;overflow:auto}
+.ops-host .settings-row{gap:clamp(6px,1.2vw,12px);align-items:flex-end}
+.ops-host .setting label{font-size:clamp(10px,1.2vw,12px)}
+.ctrlbar .explain{max-height:clamp(34px,5.4vh,52px);overflow:hidden}
 #view-demo.active .ctrl{flex:none;margin:0}
-#view-demo.active .stage{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;margin:clamp(4px,.8vw,7px) 0;padding:clamp(6px,1vw,10px)}
-#view-demo.active .stepbar{flex:none;margin:2px 0}
-#view-demo.active .explain{flex:none;max-height:clamp(40px,6vh,56px);overflow:hidden}
-/* 演示模式：外层容器清空内边距，面板卡片压缩留白，保证 100vh 内无文档级溢出 */
+/* 演示模式：外层容器清空内边距 */
 body.demo{overflow:hidden}
 body.demo .wrap{padding:0;max-width:none;margin:0}
-body.demo .panel-card{padding:clamp(5px,.9vw,8px) clamp(8px,1.4vw,11px)}
-/* 设置区容器允许收缩并换行，避免长提示文字把控制条横向撑爆 */
-#view-demo.active #settingsRowWrap{flex:1 1 auto;min-width:0;flex-shrink:1;margin-right:0}
-#view-demo.active #settingsRow{min-width:0}
-#view-demo.active #settingsRowWrap .chk{max-width:100%;white-space:normal;line-height:1.5}
+/* 参数字段：统一在「自定义内容」弹窗内铺满 */
+#settingsRowWrap{width:100%;max-width:100%;margin:0}
+#settingsRow{display:flex;flex-wrap:wrap;gap:clamp(8px,1.4vw,14px);align-items:flex-end;width:100%;max-width:100%}
+#settingsRow:has(.ps-setting-root){flex-direction:column;align-items:stretch}
+#modalCustom #settingsRowWrap{width:100%!important;max-width:100%!important;flex:0 0 auto!important}
+#modalCustom #settingsRow{width:100%!important;max-width:100%!important}
+#settingsRow .chk{max-width:100%;white-space:normal;line-height:1.5}
+/* ===== 弹窗 ===== */
+.modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,40px);background:rgba(15,23,42,.42)}
+.modal.open{display:flex;animation:mFade .16s ease}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+.modal-box{background:#fff;border-radius:16px;box-shadow:0 24px 64px rgba(15,23,42,.26);width:min(940px,94vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;animation:mUp .2s ease}
+@keyframes mUp{from{transform:translateY(12px) scale(.99);opacity:0}to{transform:none;opacity:1}}
+.modal-hd{display:flex;align-items:center;gap:10px;padding:clamp(10px,1.4vw,14px) clamp(12px,2vw,20px);border-bottom:1px solid var(--border);flex:none}
+.modal-hd h3{font-size:clamp(14px,1.8vw,18px);font-weight:800;color:var(--text)}
+.modal-x{margin-left:auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text-3);cursor:pointer;font-size:13px;line-height:1}
+.modal-x:hover{color:var(--accent);border-color:var(--accent)}
+.modal-bd{padding:clamp(12px,2vw,20px);overflow-y:auto;flex:1 1 auto;min-height:0}
+.modal-ft{display:flex;gap:8px;justify-content:flex-end;padding:clamp(8px,1.4vw,14px) clamp(12px,2vw,20px);border-top:1px solid var(--border);flex:none;background:var(--surface-2)}
+.modal-tip{font-size:clamp(11px,1.3vw,13px);color:var(--text-3);line-height:1.6;margin-bottom:12px}
+.mt-sec + .mt-sec{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border)}
+.mt-h{font-size:clamp(11px,1.35vw,13px);font-weight:800;color:var(--accent);letter-spacing:.4px;margin-bottom:8px}
+.mt-desc{font-size:clamp(13px,1.7vw,16px);line-height:1.9;color:var(--text)}
+.mt-desc b{color:var(--accent)}
+.modal .t-body{font-size:clamp(12px,1.5vw,14px);line-height:1.9;color:var(--text-2)}
+.modal .t-body .rule{background:var(--surface-2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:8px}
+.modal .t-body code{font-family:var(--mono);background:var(--surface-3);padding:1px 6px;border-radius:5px;color:var(--accent)}
+.modal .t-body table{width:100%;border-collapse:collapse;margin:8px 0;font-size:clamp(11px,1.4vw,13px)}
+.modal .t-body th,.modal .t-body td{border:1px solid var(--border);padding:6px 8px;text-align:center}
+.modal .t-body th{background:var(--surface-3);color:var(--accent);font-weight:700}
+.modal .t-body .note{font-size:clamp(10.5px,1.3vw,12px);color:var(--text-3);line-height:1.7;margin-top:6px}
 /* 树 / 图模块紧凑化：约束 SVG 高度，压缩序列条、图例、距离表与结果条间距 */
-#stage .graph-stage .svg-box,#stage .tree-stage .svg-box{max-height:clamp(150px,26vh,240px);margin-bottom:3px}
-#stage .graph-stage .svg-box svg,#stage .tree-stage .svg-box svg{max-height:clamp(150px,26vh,240px);width:100%;height:auto;margin:0 auto}
-#stage .graph-stage .svg-box,#stage .graph-stage .svg-box svg{max-height:clamp(90px,13vh,150px)}
+#stage .graph-stage .svg-box,#stage .tree-stage .svg-box{max-height:clamp(180px,42vh,460px);margin-bottom:3px}
+#stage .graph-stage .svg-box svg,#stage .tree-stage .svg-box svg{max-height:clamp(180px,42vh,460px);width:100%;height:auto;margin:0 auto}
+#stage .graph-stage .svg-box,#stage .graph-stage .svg-box svg{max-height:clamp(150px,34vh,380px)}
 #stage .graph-stage .order-rack,#stage .tree-stage .order-rack{min-height:16px;margin-bottom:3px}
 #stage .graph-stage .zone-label{margin-bottom:1px}
 #stage .graph-stage .tbl td,#stage .graph-stage .tbl th{padding:clamp(7px,1.1vw,10px) clamp(8px,1.3vw,12px)}
@@ -234,7 +288,7 @@ body.demo .panel-card{padding:clamp(5px,.9vw,8px) clamp(8px,1.4vw,11px)}
 #stage .graph-stage .queue-area{min-height:28px;margin-bottom:3px;padding:clamp(4px,.8vw,7px) clamp(8px,1.3vw,12px)}
 /* 舞台内容适配层：模块内容置于 .stage-fit-inner，由 Engine 测量后等比缩放居中 */
 .stage-fit{flex:1;min-height:0;overflow:hidden;position:relative;width:100%}
-.stage-fit-inner{transform-origin:center center;transition:transform .18s ease;width:100%;display:flex;flex-direction:column;align-items:stretch;gap:clamp(6px,1.2vw,12px)}
+.stage-fit-inner{transform-origin:center center;transition:transform .18s ease;width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:clamp(6px,1.2vw,12px)}
 /* 弹性铺满：固定标题/标签/图例不伸缩，模块根容器弹性铺满 */
 .stage-fit-inner > .stage-hd,.stage-fit-inner > .step-title,.stage-fit-inner > .annot,
 .stage-fit-inner > .zone-label,.stage-fit-inner > .legend,.stage-fit-inner > .queue-area,.stage-fit-inner > .order-rack{flex:0 0 auto}
@@ -262,7 +316,13 @@ body.demo .panel-card{padding:clamp(5px,.9vw,8px) clamp(8px,1.4vw,11px)}
 .stage-fit-inner .py-fn-card,.stage-fit-inner .py-fn-rack{flex:1 1 auto;min-height:0;width:100%}
 /* grid布局的容器使用自然高度，不做flex弹性压缩，避免子内容溢出重叠 */
 .stage-fit-inner .d2b-grid{flex:none;display:grid;width:100%}
-.stage-fit-inner .b2g-list{flex:none;display:flex;flex-direction:column;width:100%}
+.stage-fit-inner .ds-log{flex:0 0 auto!important;max-height:100%}
+.stage-fit-inner .svg-box{display:flex;align-items:center;justify-content:center}
+.stage-fit-inner .svg-box svg{margin:0 auto;display:block}
+/* 树 / 图：SVG 画布吃掉剩余高度，避免下方大片留白 */
+.stage-fit-inner .graph-stage .svg-box,.stage-fit-inner .tree-stage .svg-box{flex:1 1 auto;min-height:0;max-height:100%!important}
+.stage-fit-inner .graph-stage .svg-box svg,.stage-fit-inner .tree-stage .svg-box svg{width:100%;height:100%;max-height:100%!important}
+#modalCustom #settingsRow{align-items:flex-start}.stage-fit-inner .b2g-list{flex:none;display:flex;flex-direction:column;width:100%}
 /* ===== 舞台紧凑排版（固定px，由 fitStage 统一缩放，避免 vw 双重缩放导致内容超高） ===== */
 #stage{font-size:15px !important;line-height:1.45}
 #stage .stage-hd{font-size:16px !important;line-height:1.3;margin:0 0 3px}
@@ -288,16 +348,16 @@ body.demo .panel-card{padding:clamp(5px,.9vw,8px) clamp(8px,1.4vw,11px)}
 #stage .legend{font-size:12px !important;line-height:1.4;margin:2px 0}
 #stage .order-chip{font-size:14px !important;padding:3px 10px !important}
 #stage .rule{font-size:14px !important;line-height:1.5;padding:5px 10px !important;margin:2px 0}
-/* 十转二 d2b 紧凑化：让 8 行除法也能铺满矮舞台 */
-#stage .d2b-grid{gap:4px 8px !important;margin:2px 0 !important}
-#stage .d2b-col{gap:2px !important}
-#stage .d2b-row,#stage .d2b-bit{min-height:20px !important;padding:1px 8px !important;font-size:13px !important;line-height:1.2}
-#stage .d2b-row .dv-rank,#stage .d2b-bit .bit-label{font-size:10px !important;padding:0 6px !important}
-#stage .d2b-arrow{min-width:44px !important;gap:1px !important}
-#stage .d2b-arrow .arr-label{font-size:10px !important;line-height:1.1}
-#stage .d2b-arrow .arr-bar{min-height:24px !important;width:20px !important}
-#stage .d2b-arrow .arr-up{font-size:15px !important}
-#stage .d2b-result{font-size:15px !important;padding:3px 10px !important;margin-top:2px !important}
+/* 十转二 d2b：随舞台高度自适应行高，铺满可视区 */
+#stage .d2b-grid{gap:clamp(3px,.6vh,6px) clamp(8px,1.2vw,16px) !important;margin:2px auto !important;max-width:min(1120px,100%)}
+#stage .d2b-col{gap:clamp(3px,.55vh,6px) !important}
+#stage .d2b-row,#stage .d2b-bit{min-height:clamp(24px,5.2vh,46px) !important;padding:2px clamp(8px,1vw,14px) !important;font-size:clamp(14px,1.75vw,20px) !important;line-height:1.2}
+#stage .d2b-row .dv-rank,#stage .d2b-bit .bit-label{font-size:clamp(11px,1.3vw,15px) !important;padding:0 7px !important}
+#stage .d2b-arrow{min-width:clamp(48px,6vw,72px) !important;gap:2px !important}
+#stage .d2b-arrow .arr-label{font-size:clamp(11px,1.3vw,16px) !important;line-height:1.15}
+#stage .d2b-arrow .arr-bar{min-height:clamp(30px,6vh,64px) !important;width:clamp(20px,2.4vw,30px) !important}
+#stage .d2b-arrow .arr-up{font-size:clamp(15px,2vw,22px) !important}
+#stage .d2b-result{font-size:clamp(15px,1.9vw,22px) !important;padding:3px 12px !important;margin-top:2px !important}
 #stage .d2b-rack{min-height:24px !important;gap:6px !important;margin:1px 0 !important}
 #stage .b2g-list{gap:5px !important;margin:3px 0 !important}
 #stage .b2g-row{font-size:14px !important;padding:4px 12px !important;line-height:1.3}
@@ -858,6 +918,8 @@ body.demo .panel-card{padding:clamp(5px,.9vw,8px) clamp(8px,1.4vw,11px)}
 }
 .annot b{color:#4F6BFF}
 .annot .up-arrow{color:#22C55E;font-weight:700}
+/* ===== 舞台纵向：主卡片居中不拉伸，避免行距被撑开 ===== */
+.stage-fit-inner .mm-step{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -902,40 +964,94 @@ body.demo .panel-card{padding:clamp(5px,.9vw,8px) clamp(8px,1.4vw,11px)}
       <div class="m-badge" id="modBadge" style="--card-c:#4F6BFF">逐步演示</div>
     </div>
 
-    <details class="theory" id="theoryBox">
-      <summary>知识点讲解（点击展开）</summary>
+    <!-- 隐藏的知识点数据容器：供「文字描述」对话框读取 -->
+    <details class="theory" id="theoryBox" style="display:none">
+      <summary>知识点讲解</summary>
       <div class="t-body" id="theoryBody"></div>
     </details>
 
-    <!-- 子页面 tab 导航（模块有 subTabs 时显示） -->
-    <div class="sub-tabs" id="subTabs" style="display:none"></div>
-
-    <div class="panel-card ctrl-panel">
-      <div class="ctrl">
-        <div class="inline-setting" id="settingsRowWrap">
-          <div class="settings-row" id="settingsRow"></div>
+    <!-- 主体：左=计算舞台（铺满），右=选项 / 分级步骤列表 -->
+    <div class="demo-body">
+      <div class="stage-col">
+        <div class="stage" id="stage"></div>
+      </div>
+      <aside class="side-col" id="sideCol">
+        <div class="side-block" id="sideSubWrap" style="display:none">
+          <div class="side-hd"><span class="side-dot"></span>选项</div>
+          <div class="sub-tabs" id="subTabs" style="display:none"></div>
         </div>
+        <div class="side-block grow">
+          <div class="side-hd">
+            <span class="side-dot"></span>演示步骤
+            <span class="side-count" id="sideCount"></span>
+          </div>
+          <div class="step-list" id="stepList"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 底部控制栏 -->
+    <div class="ctrlbar">
+      <div class="ops-host" id="opsHost" style="display:none"></div>
+      <div class="stepbar">
+        <div class="bar"><i id="stepFill"></i></div>
+        <div class="lbl"><span id="stepLbl">第 0 / 0 步</span><span id="stepDone">已完成 0%</span></div>
+      </div>
+      <div class="explain" id="explainBox"></div>
+      <div class="ctrl">
         <div class="grp">
-          <button class="btn primary" id="btnAuto" data-primary-action>自动演示</button>
-          <button class="btn" id="btnPrev">上一步</button>
-          <button class="btn" id="btnStep">下一步</button>
+          <button class="btn" id="btnPrev" title="快捷键 ←">上一步</button>
+          <button class="btn primary" id="btnStep" title="快捷键 →">下一步</button>
+          <button class="btn" id="btnAuto" data-primary-action title="快捷键 空格">播放</button>
+        </div>
+        <div class="speed" id="speedGrp">
+          <span>倍速</span>
+          <button data-ms="2400">0.6×</button><button data-ms="1500" class="active">1×</button><button data-ms="1000">1.5×</button><button data-ms="700">2×</button>
+        </div>
+        <div class="spacer"></div>
+        <div class="grp">
+          <button class="btn" id="btnTheory">文字描述</button>
+          <button class="btn" id="btnCustom">自定义内容</button>
           <button class="btn ghost" id="btnReset">重置</button>
           <button class="btn ghost" id="btnNew">换一题</button>
         </div>
-        <div class="spacer"></div>
-        <div class="speed" id="speedGrp">
-          <span>速度</span>
-          <button data-ms="2400">0.6×</button><button data-ms="1500" class="active">1×</button><button data-ms="1000">1.5×</button><button data-ms="700">2×</button>
-        </div>
       </div>
     </div>
-    <div class="stage" id="stage"></div>
-    <div class="stepbar">
-      <div class="bar"><i id="stepFill"></i></div>
-      <div class="lbl"><span id="stepLbl">第 0 / 0 步</span><span id="stepDone">已完成 0%</span></div>
-    </div>
-    <div class="explain" id="explainBox"></div>
   </section>
+
+  <!-- ===== 弹窗：文字描述（知识点讲解） ===== -->
+  <div class="modal" id="modalTheory" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <h3 id="modalTheoryTitle">知识点讲解</h3>
+        <button class="modal-x" data-close aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-bd" id="theoryModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== 弹窗：自定义内容 ===== -->
+  <div class="modal" id="modalCustom" aria-hidden="true">
+    <div class="modal-box custom-box">
+      <div class="modal-hd">
+        <h3>自定义内容</h3>
+        <button class="modal-x" data-close aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-bd">
+        <p class="modal-tip">输入或选择要演示的内容，点「应用并演示」后从第一步重新计算。</p>
+        <div id="customHost">
+          <div class="inline-setting" id="settingsRowWrap">
+            <div class="settings-row" id="settingsRow"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button class="btn ghost" data-close>取消</button>
+        <button class="btn" id="btnApplyOnly">应用</button>
+        <button class="btn primary" id="btnApplyCustom">应用并演示</button>
+      </div>
+    </div>
+  </div>
 
 </div>
 
@@ -954,6 +1070,8 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const MOD = {};
 
 /* ---------- SECTION: 统一演示引擎 ---------- */
+/* 交互类模块：参数区常驻显示在舞台下方（栈/树/图/程序结构/Excel 有操作按钮） */
+const INTERACTIVE_MODS = { stack:1, tree:1, graph:1, pystruct:1, excel:1 };
 const Engine = {
   key:null, i:-1, timer:null, ms:1500, error:null,
 
@@ -971,8 +1089,10 @@ const Engine = {
     // setDesc 已合并到控制条，参数label由settingsHTML提供
     // 子页面 tab 导航
     const tabsEl = $('#subTabs');
+    const subWrap = $('#sideSubWrap');
     if(m.subTabs && m.subTabs.length){
       tabsEl.style.display = 'flex';
+      if(subWrap) subWrap.style.display = 'flex';
       if(!m.currentSub) m.currentSub = m.subTabs[0].id;
       tabsEl.innerHTML = m.subTabs.map(t=>
         `<div class="sub-tab ${t.id===m.currentSub?'active':''}" data-sub="${t.id}">${t.label}${t.method?`<span class="method">${t.method}</span>`:''}</div>`
@@ -989,8 +1109,24 @@ const Engine = {
     }else{
       tabsEl.style.display = 'none';
       tabsEl.innerHTML = '';
+      if(subWrap) subWrap.style.display = 'none';
     }
     if(!keepSettings) $('#settingsRow').innerHTML = m.settingsHTML();
+    /* 参数区归属：交互类模块常驻舞台下方，其余放进「自定义内容」弹窗 */
+    const wrap = $('#settingsRowWrap'), opsHost = $('#opsHost');
+    if(INTERACTIVE_MODS[key]){
+      if(opsHost && wrap.parentNode !== opsHost) opsHost.appendChild(wrap);
+      if(opsHost) opsHost.style.display = 'flex';
+    }else{
+      if($('#customHost') && wrap.parentNode !== $('#customHost')) $('#customHost').appendChild(wrap);
+      if(opsHost) opsHost.style.display = 'none';
+    }
+    const sb = $('.ctrlbar .stepbar');
+    if(sb) sb.style.display = INTERACTIVE_MODS[key] ? 'none' : '';
+    /* 交互模块：隐藏分步播放控件，只保留「文字描述 / 自定义内容 / 重置 / 换一题」 */
+    ['#btnPrev','#btnStep','#btnAuto','#speedGrp'].forEach(sel=>{
+      const el = $(sel); if(el) el.style.display = INTERACTIVE_MODS[key] ? 'none' : '';
+    });
     if(m.afterSettings) m.afterSettings();
     if($('#stageDesc')) $('#stageDesc').textContent = m.stageDesc;
     Engine.regenerate();
@@ -1026,14 +1162,59 @@ const Engine = {
   atEnd(){ const m=MOD[Engine.key]; return !m || !m.steps || Engine.i >= m.steps.length-1; },
   atStart(){ return Engine.i <= -1; },
 
+  /* ---------- 右侧「分级步骤列表」：列出每一步的计算内容，可点击跳转 ---------- */
+  stepLabel(s){
+    const raw = (s && (s.title || s.desc)) || '';
+    const txt = String(raw).replace(/<[^>]*>/g,'')
+      .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')
+      .replace(/\s+/g,' ').trim();
+    return txt.length > 34 ? txt.slice(0,34)+'…' : txt;
+  },
+  renderStepList(){
+    const m = MOD[Engine.key], list = $('#stepList');
+    if(!list) return;
+    const steps = (m && Array.isArray(m.steps)) ? m.steps : [];
+    const cnt = $('#sideCount'); if(cnt) cnt.textContent = steps.length ? steps.length+' 步' : '';
+    if(INTERACTIVE_MODS[Engine.key]){
+      if(cnt) cnt.textContent = '自主操作';
+      list.innerHTML = `<div class="step-empty" style="padding:8px 6px;color:#64748B;font-size:11px;line-height:1.7">
+        本模块由使用者自主操作：在下方<b>操作区</b>输入内容并点击按钮，画面即时更新，操作记录显示在舞台上。</div>`;
+      return;
+    }
+    if(!steps.length){ list.innerHTML = '<div class="step-empty" style="padding:10px 6px;color:#94A3B8;font-size:11px;line-height:1.6">暂无步骤，先调整参数</div>'; return; }
+    list.innerHTML = steps.map((s,i)=>
+      `<button class="step-item" data-i="${i}" title="${esc(Engine.stepLabel(s))}"><span class="si-n">${i+1}</span><span class="si-t">${esc(Engine.stepLabel(s))}</span></button>`
+    ).join('');
+    list.querySelectorAll('.step-item').forEach(el=>{
+      el.onclick = ()=>{
+        const idx = parseInt(el.dataset.i,10);
+        if(!(idx>=0 && idx<steps.length)) return;
+        Engine.stop();
+        Engine.i = idx;
+        Engine.renderStep();
+      };
+    });
+    Engine.syncStepList();
+  },
+  syncStepList(){
+    const list = $('#stepList'); if(!list) return;
+    list.querySelectorAll('.step-item').forEach(el=>{
+      const i = parseInt(el.dataset.i,10);
+      el.classList.toggle('cur', i === Engine.i);
+      el.classList.toggle('done', i < Engine.i);
+      if(i === Engine.i && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+    });
+  },
+
   syncButtons(){
     const mk = MOD[Engine.key];
     const noSteps = Engine.error || !mk || !mk.steps || mk.steps.length===0;
-    $('#btnStep').disabled = noSteps || Engine.atEnd();
-    $('#btnPrev').disabled = noSteps || Engine.atStart();
-    $('#btnAuto').disabled = noSteps;
+    const inter = !!INTERACTIVE_MODS[Engine.key];
+    $('#btnStep').disabled = inter || noSteps || Engine.atEnd();
+    $('#btnPrev').disabled = inter || noSteps || Engine.atStart();
+    $('#btnAuto').disabled = inter || noSteps;
+    $('#btnAuto').textContent = inter ? '自主操作' : (Engine.timer ? '暂停' : (Engine.atEnd() ? '重新播放' : '播放'));
     $('#btnNew').disabled  = !MOD[Engine.key] || !MOD[Engine.key].canRegenerate;
-    $('#btnAuto').textContent = Engine.timer ? '暂停' : (Engine.atEnd() ? '重新播放' : '自动演示');
   },
 
   step(){
@@ -1057,6 +1238,7 @@ const Engine = {
     $('#stepLbl').textContent = `第 ${Engine.i+1} / ${N} 步`;
     $('#stepDone').textContent = `已完成 ${Math.round((Engine.i+1)/N*100)}%`;
     $('#stepFill').style.width = ((Engine.i+1)/N*100)+'%';
+    Engine.syncStepList();
     Engine.syncButtons();
   },
   renderAll(){
@@ -1068,6 +1250,7 @@ const Engine = {
       $('#stepLbl').textContent = '共 0 步';
       $('#stepDone').textContent = '参数待修正';
       $('#stepFill').style.width = '0%';
+      Engine.renderStepList();
       Engine.syncButtons();
       return;
     }
@@ -1079,6 +1262,7 @@ const Engine = {
     $('#stepFill').style.width = '0%';
     if(N && m.initStage) m.initStage();
     Engine.fitStage();
+    Engine.renderStepList();
     Engine.syncButtons();
   },
   /* 用 setTimeout 链而非 setInterval：切换倍速时不会残留旧节拍 */
@@ -1131,9 +1315,11 @@ const Engine = {
     Array.from(stage.children).forEach(c=>{ if(c!==fit) inner.appendChild(c); });
     const fw = fit.clientWidth, fh = fit.clientHeight;
     if(fw>0 && fh>0){
+      /* 参考宽度：按舞台宽度取一定比例排版，再整体放大铺满（宽屏时内容 ~1.3 倍，小屏不放大） */
+      const refW = Math.round(Math.max(320, Math.min(fw, Math.max(880, fw*0.78))));
       /* 测量：脱离文档流，保持flex布局，直接子元素不flex压缩，获取自然尺寸 */
       const prevChildren = [];
-      inner.style.cssText = 'position:absolute;left:0;top:0;width:'+fw+'px;height:auto;visibility:hidden;transform:none;';
+      inner.style.cssText = 'position:absolute;left:0;top:0;width:'+refW+'px;height:auto;visibility:hidden;transform:none;';
       Array.from(inner.children).forEach(c=>{
         prevChildren.push({el:c, flex:c.style.flex, minH:c.style.minHeight, height:c.style.height});
         c.style.flex = '0 0 auto';
@@ -1142,16 +1328,23 @@ const Engine = {
       });
       const sw = inner.scrollWidth || 1;
       const sh = inner.scrollHeight || 1;
-      let scale = Math.min(fw/sw, fh/sh, 3.0);
-      if(!isFinite(scale) || scale>3.0) scale = 3.0;
+      let scale = Math.min(fw/sw, fh/sh, 1.6);
+      if(!isFinite(scale) || scale > 1.6) scale = 1.6;
+      if(scale < 0.2) scale = 0.2;
       /* 恢复子元素内联样式 */
       prevChildren.forEach(p=>{
         p.el.style.flex = p.flex;
         p.el.style.minHeight = p.minH;
         p.el.style.height = p.height;
       });
-      /* 绝对定位居中 + 缩放 */
-      inner.style.cssText = 'position:absolute;left:50%;top:50%;width:'+fw+'px;transform:translate(-50%,-50%) scale('+scale+');transform-origin:center center;';
+      /* 绝对定位居中 + 缩放；内容比舞台矮时把内层撑到舞台高度，让弹性区块铺满可视区 */
+      const scaledH = sh * scale;
+      let fillStyle = '';
+      if(scale > 0.2 && scaledH < fh - 4){
+        fillStyle = 'height:' + Math.round(fh / scale) + 'px;';
+      }
+      inner.style.cssText = 'position:absolute;left:50%;top:50%;width:'+refW+'px;' + fillStyle +
+        'transform:translate(-50%,-50%) scale('+scale+');transform-origin:center center;';
     }
     if(!secondPass) requestAnimationFrame(()=>Engine.fitStage(true));
   }
@@ -1161,6 +1354,69 @@ $('#btnStep').onclick = () => Engine.step();
 $('#btnPrev').onclick = () => Engine.prev();
 $('#btnReset').onclick = () => Engine.reset();
 $('#btnNew').onclick = () => Engine.regenerate();
+
+/* ---------- 弹窗：文字描述（知识点讲解） / 自定义内容 ---------- */
+function openModal(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.add('open');
+  el.setAttribute('aria-hidden','false');
+}
+function closeModal(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden','true');
+  /* 交互类模块关闭弹窗后把参数区放回常驻操作条 */
+  if(id === 'modalCustom' && INTERACTIVE_MODS[Engine.key] && $('#opsHost')){
+    $('#opsHost').appendChild($('#settingsRowWrap'));
+  }
+}
+$$('.modal').forEach(md=>{
+  md.addEventListener('click', e=>{ if(e.target === md) closeModal(md.id); });
+  md.querySelectorAll('[data-close]').forEach(b=>{ b.onclick = ()=>closeModal(md.id); });
+});
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape') $$('.modal.open').forEach(md=>closeModal(md.id));
+});
+
+$('#btnTheory').onclick = ()=>{
+  const m = MOD[Engine.key];
+  if(!m) return;
+  const step = (m.steps && Engine.i >= 0) ? m.steps[Engine.i] : null;
+  const t = $('#modalTheoryTitle'); if(t) t.textContent = m.name + ' · 知识点讲解';
+  $('#theoryModalBody').innerHTML =
+    `<div class="mt-sec">
+       <div class="mt-h">${step ? '第 ' + (Engine.i+1) + ' / ' + m.steps.length + ' 步 · 本步计算' : '当前步骤'}</div>
+       <div class="mt-desc">${step ? step.desc : (m.initDesc || '点击「下一步」开始演示后，这里会同步显示当前这一步的计算说明。')}</div>
+     </div>
+     <div class="mt-sec">
+       <div class="mt-h">知识点讲解</div>
+       <div class="t-body">${m.theory()}</div>
+     </div>`;
+  openModal('modalTheory');
+};
+
+function applyCustom(startPlay){
+  const m = MOD[Engine.key];
+  closeModal('modalCustom');
+  if(!m) return;
+  if(m.afterSettings) m.afterSettings();
+  Engine.reload();
+  if(startPlay) Engine.auto();
+}
+$('#btnCustom').onclick = ()=>{
+  const m = MOD[Engine.key];
+  if(!m) return;
+  /* 交互类模块的参数区暂存到弹窗中 */
+  if(INTERACTIVE_MODS[Engine.key] && $('#customHost')) $('#customHost').appendChild($('#settingsRowWrap'));
+  /* 每次打开按模块当前取值重绘参数区 */
+  $('#settingsRow').innerHTML = m.settingsHTML();
+  if(m.afterSettings) m.afterSettings();
+  openModal('modalCustom');
+};
+$('#btnApplyOnly').onclick = ()=>applyCustom(false);
+$('#btnApplyCustom').onclick = ()=>applyCustom(true);
 $$('#speedGrp button').forEach(b=>{
   b.onclick=()=>{
     $$('#speedGrp button').forEach(x=>x.classList.remove('active'));
