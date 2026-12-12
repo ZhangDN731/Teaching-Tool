@@ -62,26 +62,22 @@ body::before{
 .ghost-btn svg{width:14px;height:14px}
 .ghost-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
 
-/* ===== 标题 ===== */
-.hero{display:flex;align-items:baseline;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center}
-.hero h1{font-size:22px;font-weight:800;letter-spacing:-.3px;line-height:1.2}
-.hero h1 .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{font-size:12px;color:var(--text-3);margin:0}
-.hero p b{color:var(--text-2);font-weight:700}
+/* ===== 标题（已并入顶栏，保留样式备用） ===== */
+.hero{display:none}
 
 /* ===== 工具栏 ===== */
 .panel{
   background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  box-shadow:var(--shadow-card);padding:8px 11px;
+  box-shadow:var(--shadow-card);padding:7px 11px;
 }
-.console{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
+.console{display:flex;flex-direction:column;gap:7px;flex:0 0 auto;padding:6px 10px}
 .console .toolbar{padding:0;border:none;box-shadow:none;background:none}
-.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;min-width:0}
 .file-btn{
   position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;
   background:linear-gradient(135deg,#4F6BFF,#38BDF8);color:#fff;border:none;border-radius:11px;
-  padding:9px 16px;font-size:13px;font-weight:700;font-family:var(--font);
-  cursor:pointer;min-height:40px;box-shadow:0 5px 16px rgba(79,107,255,.28);transition:.2s ease;
+  padding:6px 14px;font-size:12.5px;font-weight:700;font-family:var(--font);
+  cursor:pointer;min-height:36px;box-shadow:0 5px 16px rgba(79,107,255,.28);transition:.2s ease;
 }
 .file-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(79,107,255,.36)}
 .file-btn svg{width:15px;height:15px}
@@ -89,7 +85,7 @@ body::before{
 .tool-btn{
   font-family:var(--font);font-size:12.5px;font-weight:600;color:var(--text-2);
   background:var(--surface-2);border:1px solid var(--border);border-radius:11px;
-  padding:8px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
   transition:.18s ease;white-space:nowrap;
 }
 .tool-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:rgba(79,107,255,.3)}
@@ -135,18 +131,18 @@ body::before{
 .status.ok{color:#15803D;font-weight:600;border-color:rgba(34,197,94,.3)}
 .status.err{color:#DC2626;font-weight:600;border-color:rgba(239,68,68,.3)}
 
-/* ===== 进度 ===== */
-.progress-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.progress-text{font-size:12px;color:var(--text-3);white-space:nowrap}
-.progress-text b{font-size:15px;color:var(--text);font-weight:800}
-.progress-text .sep{color:var(--border);margin:0 3px}
-.progress-track{flex:1 1 140px;height:7px;border-radius:999px;background:rgba(79,107,255,.1);overflow:hidden;min-width:100px}
+/* ===== 进度（并入工具栏一行） ===== */
+.progress-inline{display:flex;align-items:center;gap:7px;flex:0 1 auto;min-width:0}
+.progress-text{font-size:11.5px;color:var(--text-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.progress-text b{font-size:12.5px;color:var(--text);font-weight:800}
+.progress-text .sep{color:var(--text-3);margin:0 1px;opacity:.6}
+.progress-track{width:78px;height:6px;border-radius:999px;background:rgba(79,107,255,.12);overflow:hidden;flex:0 0 auto}
 .progress-fill{
   height:100%;width:0;border-radius:999px;
   background:linear-gradient(90deg,#4F6BFF,#38BDF8);
   transition:width .45s cubic-bezier(.2,.8,.2,1);
 }
-.remain-tip{font-size:12px;color:var(--text-3);white-space:nowrap}
+.remain-tip{font-size:11.5px;color:var(--text-3);white-space:nowrap}
 .remain-tip b{color:var(--accent);font-weight:800}
 
 /* ===== 牌桌 ===== */
@@ -296,30 +292,45 @@ body::before{
 .log-clear:hover{color:var(--accent)}
 
 /* ===== 响应式 ===== */
-@media(max-width:640px){
-  .wrap{padding:8px 10px 8px;gap:6px}
-  .hero h1{font-size:18px}
-  .hero p{display:none}
-  .topbar{min-height:32px}
-  .ghost-btn{min-height:32px;padding:5px 11px;font-size:12px}
-  .deck{gap:7px}
-  .toolbar .tool-right{width:100%;margin-left:0;justify-content:space-between;gap:6px}
-  .tool-btn{flex:1 1 auto;justify-content:center;min-height:34px;padding:6px 10px;font-size:12px}
-  .file-btn{flex:1 1 100%;justify-content:center;min-height:34px;padding:7px 12px}
-  .console{padding:7px 9px;gap:6px}
-  .back span{display:none}
-  .brand{font-size:12px}
-  .progress-row{gap:7px}
-  .progress-text{font-size:11.5px}
-  .remain-tip{font-size:11.5px}
+@media(max-width:1440px){
+  .tool-btn,.file-btn{font-size:12px;padding:7px 11px}
+  .brand{font-size:12.5px}
+  .progress-track{width:64px}
 }
-@media(max-height:800px){
-  .hero p{display:none}
+@media(max-width:1280px){
+  .tpl-link{display:none}
+  .roster-badge{font-size:11px;padding:5px 10px}
+}
+@media(max-width:1080px){
+  .toolbar{flex-wrap:wrap}
+  .tool-right{margin-left:0;width:100%;justify-content:flex-end}
+}
+@media(max-width:640px){
+  .wrap{padding:7px 9px 7px;gap:6px}
+  .deck{gap:7px}
+  .console{padding:6px 8px}
+  .toolbar{gap:6px}
+  /* 手机上让右侧控件直接参与同一行流，避免「全屏」被单独挤到一行 */
+  .tool-right{display:contents}
+  .roster-badge{display:none}
+  #fsBtn{order:2;margin-left:auto;min-height:32px;padding:5px 10px;font-size:11.5px}
+  .back{order:0;padding:5px 9px}
+  .brand{order:1;font-size:12px}
+  .file-btn{order:3;flex:1 1 100%;justify-content:center;min-height:33px;padding:6px 10px;font-size:12px}
+  .tool-btn{flex:1 1 auto;justify-content:center;min-height:33px;padding:6px 9px;font-size:11.5px}
+  #pasteToggle{order:4}
+  #shuffleBtn{order:5}
+  #coverBtn{order:6}
+  #randomBtn{order:7}
+  .progress-inline{order:8}
+  #empty .file-btn,#empty .tool-btn{order:0}
+  .back span{display:none}
+  .progress-inline{gap:5px;flex:1 1 auto;justify-content:center}
+  .progress-track{width:56px}
 }
 @media(max-height:700px){
-  .hero{display:none}
   .wrap{gap:6px;padding-top:6px}
-  .panel{padding:6px 10px}
+  .panel{padding:5px 9px}
 }
 @media(min-width:1600px){
   .wrap{max-width:1680px}
@@ -330,35 +341,20 @@ body::before{
 <div class="wrap">
 
   <!-- 顶栏 -->
-  <div class="topbar">
-    <a class="back" href="../index.html">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-      <span>工具集</span>
-    </a>
-    <div class="brand">
-      <span class="mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="17" rx="2.2"/><path d="M19 7v11.5a2.5 2.5 0 0 1-2.5 2.5H8"/></svg>
-      </span>
-      翻牌点名
-    </div>
-    <div class="head-right">
-      <button class="ghost-btn" id="fsBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
-        全屏
-      </button>
-    </div>
-  </div>
-
-  <!-- 标题 -->
-  <div class="hero">
-    <h1>一张牌，<span class="grad">一个名字</span></h1>
-    <p>导入名单即发牌 · 点哪张翻哪张 · <b>可反复翻开、随时洗牌重发</b></p>
-  </div>
-
-  <!-- 工具栏 + 进度 -->
+  <!-- 顶栏 + 工具栏 + 进度：合并为一行，尽量把高度让给牌桌 -->
   <div class="panel console">
     <div class="toolbar">
-      <label class="file-btn">
+      <a class="back" href="../index.html">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span>工具集</span>
+      </a>
+      <div class="brand">
+        <span class="mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="17" rx="2.2"/><path d="M19 7v11.5a2.5 2.5 0 0 1-2.5 2.5H8"/></svg>
+        </span>
+        翻牌点名
+      </div>
+        <label class="file-btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         导入名单
         <input type="file" id="stuFile" accept=".txt,.csv" />
@@ -381,15 +377,18 @@ body::before{
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.4"/><circle cx="15.5" cy="15.5" r="1.4"/><circle cx="12" cy="12" r="1.4"/></svg>
           随机翻一张
         </button>
+        <div class="progress-inline" title="已翻开的张数 / 总张数">
+          <span class="progress-text"><b id="flippedCount">0</b><span class="sep">/</span><span id="totalCount">0</span></span>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <span class="remain-tip">剩 <b id="remainCount">0</b></span>
+        </div>
         <span class="roster-badge empty" id="rosterBadge">未导入名单</span>
         <a class="tpl-link" href="../点名系统/学生名单模板.txt" download>下载模板</a>
+        <button class="ghost-btn" id="fsBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          全屏
+        </button>
       </div>
-    </div>
-
-    <div class="progress-row">
-      <div class="progress-text">已翻开 <b id="flippedCount">0</b><span class="sep">/</span><span id="totalCount">0</span> 张</div>
-      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="remain-tip">剩余 <b id="remainCount">0</b> 张未翻</div>
     </div>
   </div>
 
